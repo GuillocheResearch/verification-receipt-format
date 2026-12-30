@@ -1,0 +1,860 @@
+{
+  "metric": "drawn_rectangles",
+  "version": "v1",
+  "definition": {
+    "drawn_rectangles(page)": "the list, in paint order, of every rectangle the page paints, taken in every revision that clause (d) of hidden_bytes reads. Nothing is set aside: each listed rectangle carries three marks, and each is a box like any other, read under hidden_bytes v2 with its centred bytes",
+    "rectangle": "one re, or a subpath of four straight segments, the closing one included, whether it is closed by h, by a fourth l back to its start or by the paint operator, whose corners make a rectangle: opposite sides equal and parallel and adjacent sides at a right angle, in the coordinates as written. A stroke by S closes nothing, so three segments stroked by S are no rectangle; a subpath with a curve is no rectangle. Its width and height, as absolute values once the current transformation matrix is applied, are above zero. An re with a negative width or height is the same rectangle as the positive one",
+    "painted": "a rectangle is painted when its path is filled (f, F, f*, B, B*, b, b*) or stroked (S, s). A path that only clips (W n) paints nothing and is not listed. A path that holds several rectangles lists each, with the path's marks, whatever its fill rule",
+    "where_read": "Page content streams, painted Form XObjects at each Do operator, and normal annotation appearances (/AP /N or the stream selected by /AS; annotations with Hidden flag bit 2 are excluded). Each appearance is placed per ISO 32000-1 clause 12.5.5 under its /Matrix mapped from /BBox onto the annotation /Rect. Soft-mask transparency groups do not paint page rectangles.",
+    "paint_order": "the page content in order; a Form XObject's content, in its own order, at the place of its Do; then the annotations' appearances in /Annots order. Rectangles and images share the one order",
+    "box": "Bounding rectangle in default user space (x0, y0, x1, y1) computed from transformed corners. Reference coordinates are rounded from exact decimal arithmetic to nearest IEEE-754 f64; implementations match each coordinate within 1e-9 points.",
+    "revisions": "a rectangle found in any revision is a box for every revision",
+    "marks": {
+      "painted": "filled, stroked, or filled and stroked",
+      "opaque": "True when the rectangle is filled and none of the following hold: fill alpha < 1.0 (inherited across enclosing transparency group forms; annotation /CA is not applied to its appearance stream), blend mode other than Normal or Compatible, active soft mask at rectangle or enclosing group, or /Pattern fill colour space.",
+      "parallel": "true when the four corners, carried by the current transformation matrix, take exactly two x values and two y values; there is no tolerance. Otherwise false, and the listed box is the rectangle's bounding rectangle"
+    },
+    "per_rectangle": "hidden_bytes v2 for the box, with its blank, centred and unresolved bytes and its replacement text bytes, as the rows of hidden_bytes v2 carry them; covered_bytes; pictures_under",
+    "covered_bytes": "the glyph bytes counted under clause (a) of hidden_bytes for the box whose glyph is shown before the rectangle is painted, in paint order. Replacement text is not among them and is reported beside them. Text in a soft mask's group, and text of a revision other than the rectangle's own, have no place in that order and count as covered. The figure stands beside the count, which stays",
+    "pictures_under": "the number of images painted before the rectangle in paint order, image XObjects and inline images with image masks included, whose painted area meets it: the unit square under the matrix in force, as a bounding rectangle. Each painting counts. No pixel is read",
+    "coordinates_out": "Summary outputs report per-page drawn-rectangle counts and per-rectangle indices, marks, and counts; rectangle coordinates remain restricted to client-domain diagnostic views.",
+    "limits": [
+      "An image painted over text is no rectangle path and is not listed (fixture dr-09); x-ray 0.4.0 did not report that shape either. A picture painted under a rectangle is counted under pictures_under and its pixels stay unread.",
+      "Covered bytes separate a background painted before the text from a mark painted after it. A thin rule painted after the text, an underline or a strike-through drawn as a filled rectangle, reads hidden and covered (fixture dr-24); how often real pages carry either is not measured.",
+      "On a ruled form the list holds every cell border and shaded cell; the marks and covered bytes are how a reader narrows it. The fill rule is no mark, so the hole of an even-odd frame is listed as a filled rectangle (fixture dr-20).",
+      "A rectangle turned by an angle that is not a multiple of 90 degrees is listed by its bounding rectangle, which holds more than the rectangle paints (fixture dr-14)."
+    ]
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/carriers/dr-01-text-then-black.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-02-shaded-cell-then-text.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 0,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-03-white-over-text.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-04-highlight-over-text.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": false,
+          "not_opaque_because": [
+            "alpha below 1"
+          ],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-05-black-in-form.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-06-stroked-only.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "stroked",
+          "opaque": false,
+          "not_opaque_because": [
+            "no fill"
+          ],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-07-four-lines-and-h.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-08-square-annotation.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-09-black-image-over-text.pdf",
+      "page": 0,
+      "expected_rectangles": []
+    },
+    {
+      "file": "fixtures/carriers/dr-10-picture-under-rectangle.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 0,
+          "expected_blank_bytes": 0,
+          "expected_centred_bytes": 0,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 0,
+          "pictures_under": 1
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-11-picture-after-rectangle.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 0,
+          "expected_blank_bytes": 0,
+          "expected_centred_bytes": 0,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 0,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-12-inline-picture-under-rectangle.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 0,
+          "expected_blank_bytes": 0,
+          "expected_centred_bytes": 0,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 0,
+          "pictures_under": 1
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-13-pictures-as-paints.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 0,
+          "expected_blank_bytes": 0,
+          "expected_centred_bytes": 0,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 0,
+          "pictures_under": 3
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-14-turned-30-degrees.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            145,
+            690,
+            201.9615,
+            728.66025
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": false,
+          "expected_hidden_bytes": 10,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 8,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 10,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-15-turned-90-degrees.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-16-negative-width-and-height.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-17-flipped-matrix.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-18-closed-by-the-fill.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-19-open-stroke.pdf",
+      "page": 0,
+      "expected_rectangles": []
+    },
+    {
+      "file": "fixtures/carriers/dr-20-even-odd-frame.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            120,
+            685,
+            236,
+            720
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        },
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-21-group-form-at-40-percent.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": false,
+          "not_opaque_because": [
+            "alpha below 1"
+          ],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-22-annotation-at-40-percent.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-23-text-and-rectangle-in-one-form.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-24-underline-after-text.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            130,
+            698.2,
+            216,
+            698.8
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 13,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 0,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 13,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-25-clip-only.pdf",
+      "page": 0,
+      "expected_rectangles": []
+    },
+    {
+      "file": "fixtures/carriers/dr-26-clipped-page-fill.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            0,
+            0,
+            612,
+            792
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-27-rectangle-in-soft-mask-group.pdf",
+      "page": 0,
+      "expected_rectangles": []
+    },
+    {
+      "file": "fixtures/carriers/dr-28-appearance-state-off.pdf",
+      "page": 0,
+      "expected_rectangles": []
+    },
+    {
+      "file": "fixtures/carriers/dr-29-hidden-annotation.pdf",
+      "page": 0,
+      "expected_rectangles": []
+    },
+    {
+      "file": "fixtures/carriers/dr-30-blend-mode.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": false,
+          "not_opaque_because": [
+            "a blend mode other than Normal"
+          ],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-31-pattern-colour.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": false,
+          "not_opaque_because": [
+            "a pattern or shading colour"
+          ],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-32-equal-rectangles.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        },
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-33-appearance-placed-by-bbox.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 14,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 14,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 14,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/carriers/dr-34-replacement-letter-in-box.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 16,
+          "expected_blank_bytes": 0,
+          "expected_centred_bytes": 1,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 15,
+          "covered_bytes": 1,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/v2-39-soft-mask-text.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            126.04,
+            690,
+            230.08,
+            715
+          ],
+          "painted": "filled",
+          "opaque": false,
+          "not_opaque_because": [
+            "a soft mask in force"
+          ],
+          "parallel": true,
+          "expected_hidden_bytes": 12,
+          "expected_blank_bytes": 1,
+          "expected_centred_bytes": 12,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 12,
+          "pictures_under": 0
+        }
+      ]
+    },
+    {
+      "file": "fixtures/incremental-update-hidden.pdf",
+      "page": 0,
+      "expected_rectangles": [
+        {
+          "box": [
+            90,
+            690,
+            310,
+            715
+          ],
+          "painted": "filled",
+          "opaque": true,
+          "not_opaque_because": [],
+          "parallel": true,
+          "expected_hidden_bytes": 28,
+          "expected_blank_bytes": 2,
+          "expected_centred_bytes": 28,
+          "expected_unresolved_bytes": 0,
+          "replacement_text_bytes": 0,
+          "covered_bytes": 28,
+          "pictures_under": 0
+        }
+      ]
+    }
+  ]
+}

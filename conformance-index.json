@@ -1,0 +1,97 @@
+{
+  "format_version": "v0",
+  "steward": "Guilloché Research Corporation",
+  "license": "Apache-2.0",
+  "pinned_public_declaration_schema": {
+    "commit": "de671fb7d37a0aff6b5c247635004bf6b41facec",
+    "version": "0.3.0",
+    "sha256": "7abafb0f17069c25e3576fc80aba148976a4f061f21af1f0a91d973cc81653ba"
+  },
+  "schemas": {
+    "certificate": "schemas/certificate.schema.json",
+    "declaration_reference": "schemas/declaration-reference/declaration-reference-v1.schema.json"
+  },
+  "fixture_counts": {
+    "cert_valid": 2,
+    "cert_invalid": 9,
+    "decl_valid": 1,
+    "decl_invalid": 10
+  },
+  "vector_suite_count": 17,
+  "vector_suites": [
+    {
+      "file": "vectors/merkle-rfc6962.vectors.json",
+      "sha256": "127442fb059c6d932cbf9dbbac248b86c84700091d9011c591800bce7bc44634"
+    },
+    {
+      "file": "vectors/hmac-blinding.vectors.json",
+      "sha256": "8b8a4d16fb941cbd2337c4bb1fd0c585dc2aa0707aedb758a213bc5773641870"
+    },
+    {
+      "file": "vectors/post-commit-sampling.vectors.json",
+      "sha256": "7cc318b3a7455ab8968bd08abc70d09be8fe5c9daf1ba44381d74397a883dca7"
+    },
+    {
+      "file": "vectors/iou-docleak-v4.vectors.json",
+      "sha256": "15b3681bbe4bcf5f7d0c2e35c0bd441cda0f9edd4312dfcf8bf4c5af40758968"
+    },
+    {
+      "file": "vectors/hidden-bytes-v2.vectors.json",
+      "sha256": "9f36b2f93eb7f8effcf1def794527f85d93c6abebfc6725a503b00b83d110291"
+    },
+    {
+      "file": "vectors/document-carriers-v1.vectors.json",
+      "sha256": "40b7385d65ca3a0573527edb8bb49bebc54d59505554670c38c7a32e494c33ac"
+    },
+    {
+      "file": "vectors/drawn-rectangles-v1.vectors.json",
+      "sha256": "162b85d1d9a3cf50f2fed5dd69e63bb639e9c5c2f53bda14bfd7efa7c34c4e8f"
+    },
+    {
+      "file": "vectors/box-width-bucketing.vectors.json",
+      "sha256": "37ee7d7c37c4e2727e408182dac43416928a8504cf9d19520755b7516d5b0c4a"
+    },
+    {
+      "file": "vectors/membership-inference-roc.vectors.json",
+      "sha256": "9a839d9752d43661b84ac2b5264c0cb26619eef42d64a51bd9cecdb4c025eb8e"
+    },
+    {
+      "file": "vectors/dp-tail-clipped-release-v2.vectors.json",
+      "sha256": "cb9a479fe866610dfec1bb0e2cc505c4096338837b566bc06586aa6db065e421"
+    },
+    {
+      "file": "vectors/ece-calibration.vectors.json",
+      "sha256": "96feac3eb76cd24bdf8db33bdaaf110348f83d65e53ba6376f030afbc36c36a8"
+    },
+    {
+      "file": "vectors/annotator-agreement.vectors.json",
+      "sha256": "324e1e635dc0819bebe44fbf3d5c7d55ad96e458a089805a6c89799373b93464"
+    },
+    {
+      "file": "vectors/k-anonymity-composition.vectors.json",
+      "sha256": "7a03530b4cc24b862a8dc0908bbedcf996e621977db0ba7ece96838f4028d429"
+    },
+    {
+      "file": "vectors/veil-mark-v1.vectors.json",
+      "sha256": "ee0f6014ee6ae458ebb12256b399dd8fe2e09c265d53056da91b2377358d95b1"
+    },
+    {
+      "file": "vectors/priveval-17-v1.vectors.json",
+      "sha256": "70aec0b4f2db36fba9f6774d9811e4d8e7e69a9eaa2061a241f169425a8f766e"
+    },
+    {
+      "file": "vectors/remia-v1.vectors.json",
+      "sha256": "1b00c0059c195e640e01827095e46a4fc2f2c7cbeb10af21f51c3ec8800381af"
+    },
+    {
+      "file": "vectors/filteraudit-v1.vectors.json",
+      "sha256": "69e5aad9be0297c0aca888c320fb80834bce2d2127638942b0a796137be8207a"
+    }
+  ],
+  "negative_forbidden_word_fixture": {
+    "path": "schemas/fixtures/invalid/certificate-safety-claim.json",
+    "sha256": "1379a3471a72040a1177fa4f2841dfe5e3be6fb2197dce19250ca6267902280f",
+    "purpose": "Intentional negative conformance fixture proving banned safety claims are refused by certificate.schema.json."
+  },
+  "offline_verifier": "verify.py"
+}

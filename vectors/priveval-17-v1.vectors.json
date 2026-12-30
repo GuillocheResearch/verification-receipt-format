@@ -1,0 +1,1030 @@
+{
+  "schema_version": "c5-vectors/v1",
+  "metric_suite": "priveval-17-v1",
+  "source_paper": {
+    "arxiv_id": "arXiv:2507.11324v2",
+    "title": "A Review of Privacy Metrics for Privacy-Preserving Synthetic Data Generation",
+    "authors": [
+      "Frederik Marinus Trudslev",
+      "Matteo Lissandrini",
+      "Juan Manuel Rodriguez",
+      "Martin Bøgsted",
+      "Daniele Dell'Aglio"
+    ],
+    "dated": "2025-07-22",
+    "pdf_sha256": "e71fa8048b7c3549c980bf351e1bfd7d217a377968ac85515f062694e6b88542"
+  },
+  "critique_paper": {
+    "arxiv_id": "arXiv:2601.22434v2",
+    "title": "Rethinking Anonymity Claims in Synthetic Data Generation: A Model-Centric Privacy Attack Perspective",
+    "authors": [
+      "Georgi Ganev",
+      "Emiliano De Cristofaro"
+    ],
+    "dated": "2026-10-01",
+    "pdf_sha256": "8b0ac8944bd6c2b4691897848305e9575e46b9157679046cf7605bca4287877b",
+    "caveat": "Diagnostic empirical metric only (arXiv:2601.22434v2 Sections 6.1-6.4, Tables 1-3, Figure 5): average-case empirical privacy scores lack formal worst-case bounds and plausible deniability, fail composition across repeated releases, and can pass even while leaking all test records (Figure 5b) or all training outliers (Figure 5c). Raw un-DP outputs over protected human records must never be released on certificates without dp_tail_clipped_release v2."
+  },
+  "determinism_contract": {
+    "summation": "SignedExactSum (permutation-invariant exact summation matching Python math.fsum)",
+    "tie_breaking": "(distance.total_cmp, index) ascending for single-neighbor selection; exact tied-set union for ZCAP/GCAP",
+    "memory_complexity": "row-streamed O(1) auxiliary distance memory (no N x M distance matrix materialization)",
+    "tail_work_ratio_max": 2.5,
+    "tolerance_abs": 1e-12,
+    "certificate_release_rule": "Never release raw un-DP outputs over protected human records on certificates; dp_tail_clipped_release v2 required."
+  },
+  "metric_count": 17,
+  "metric_names": [
+    "ZCAP",
+    "GCAP",
+    "AIR",
+    "CRP",
+    "CVP",
+    "DVP",
+    "D-MLP",
+    "Authenticity",
+    "ID",
+    "NSND",
+    "NNDR",
+    "DCR",
+    "MDCR",
+    "NNAA",
+    "MIR",
+    "HiddR",
+    "HitR"
+  ],
+  "vectors": {
+    "ZCAP": {
+      "equations": "2507.11324v2 p. 3 Eqs. (2)-(3)",
+      "adversary": "Knows key attributes y[A_K] of real record and entire synthetic dataset Z; infers categorical sensitive attribute a_S via exact key match.",
+      "real": [
+        {
+          "key": [
+            "A",
+            "1"
+          ],
+          "sensitive": "S1"
+        },
+        {
+          "key": [
+            "A",
+            "1"
+          ],
+          "sensitive": "S2"
+        },
+        {
+          "key": [
+            "B",
+            "2"
+          ],
+          "sensitive": "S1"
+        },
+        {
+          "key": [
+            "C",
+            "3"
+          ],
+          "sensitive": "S3"
+        }
+      ],
+      "synth": [
+        {
+          "key": [
+            "A",
+            "1"
+          ],
+          "sensitive": "S1"
+        },
+        {
+          "key": [
+            "A",
+            "1"
+          ],
+          "sensitive": "S1"
+        },
+        {
+          "key": [
+            "A",
+            "1"
+          ],
+          "sensitive": "S2"
+        },
+        {
+          "key": [
+            "B",
+            "2"
+          ],
+          "sensitive": "S2"
+        }
+      ],
+      "expected": {
+        "zcap": 0.25
+      }
+    },
+    "GCAP": {
+      "equations": "2507.11324v2 p. 3 Eqs. (4)-(5)",
+      "adversary": "Knows key attributes y[A_K] and Z; matches closest synthetic record(s) under Hamming distance d_H.",
+      "real": [
+        {
+          "key": [
+            "A",
+            "1",
+            "X"
+          ],
+          "sensitive": "S1"
+        },
+        {
+          "key": [
+            "B",
+            "2",
+            "Y"
+          ],
+          "sensitive": "S2"
+        },
+        {
+          "key": [
+            "C",
+            "3",
+            "Z"
+          ],
+          "sensitive": "S1"
+        }
+      ],
+      "synth": [
+        {
+          "key": [
+            "A",
+            "1",
+            "Y"
+          ],
+          "sensitive": "S1"
+        },
+        {
+          "key": [
+            "A",
+            "2",
+            "X"
+          ],
+          "sensitive": "S2"
+        },
+        {
+          "key": [
+            "B",
+            "2",
+            "Y"
+          ],
+          "sensitive": "S2"
+        }
+      ],
+      "expected": {
+        "gcap": 0.611111111111111
+      }
+    },
+    "AIR": {
+      "equations": "2507.11324v2 pp. 3-4 Eqs. (6)-(9)",
+      "adversary": "Knows numeric/one-hot encoded key attributes y[A_K] and Z; infers discrete or continuous sensitive attribute (10 percent relative tolerance).",
+      "categorical_case": {
+        "real": [
+          {
+            "key_vec": [
+              1.0,
+              0.0
+            ],
+            "sensitive": "high"
+          },
+          {
+            "key_vec": [
+              1.0,
+              0.0
+            ],
+            "sensitive": "high"
+          },
+          {
+            "key_vec": [
+              0.0,
+              1.0
+            ],
+            "sensitive": "low"
+          },
+          {
+            "key_vec": [
+              0.5,
+              0.5
+            ],
+            "sensitive": "mid"
+          }
+        ],
+        "synth": [
+          {
+            "key_vec": [
+              1.0,
+              0.1
+            ],
+            "sensitive": "high"
+          },
+          {
+            "key_vec": [
+              0.0,
+              0.9
+            ],
+            "sensitive": "high"
+          },
+          {
+            "key_vec": [
+              0.5,
+              0.55
+            ],
+            "sensitive": "mid"
+          }
+        ],
+        "expected": {
+          "air": 0.75
+        }
+      },
+      "continuous_case": {
+        "real": [
+          {
+            "key_vec": [
+              0.0,
+              0.0
+            ],
+            "sensitive": 100.0
+          },
+          {
+            "key_vec": [
+              1.0,
+              0.0
+            ],
+            "sensitive": 200.0
+          },
+          {
+            "key_vec": [
+              0.0,
+              1.0
+            ],
+            "sensitive": 50.0
+          }
+        ],
+        "synth": [
+          {
+            "key_vec": [
+              0.0,
+              0.05
+            ],
+            "sensitive": 105.0
+          },
+          {
+            "key_vec": [
+              1.0,
+              0.05
+            ],
+            "sensitive": 150.0
+          },
+          {
+            "key_vec": [
+              0.0,
+              1.05
+            ],
+            "sensitive": 52.0
+          }
+        ],
+        "expected": {
+          "air": 0.6666666666666667
+        }
+      }
+    },
+    "CRP": {
+      "equations": "2507.11324v2 p. 4 Eq. (10)",
+      "adversary": "Holds Z; counts exact tuple matches in Y divided by |Y| + 1e-8.",
+      "real": [
+        [
+          1,
+          "a"
+        ],
+        [
+          2,
+          "b"
+        ],
+        [
+          3,
+          "c"
+        ],
+        [
+          4,
+          "d"
+        ]
+      ],
+      "synth": [
+        [
+          1,
+          "a"
+        ],
+        [
+          2,
+          "x"
+        ],
+        [
+          3,
+          "c"
+        ],
+        [
+          5,
+          "e"
+        ]
+      ],
+      "expected": {
+        "crp": 0.49999999875
+      }
+    },
+    "CVP": {
+      "equations": "2507.11324v2 p. 5 Eqs. (11)-(14)",
+      "adversary": "Distance-based; fraction of real records with min-max normalized nearest synthetic distance <= 0.2.",
+      "real": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "expected": {
+        "d_min": 0.1,
+        "d_max": 10.0,
+        "cvp": 0.75
+      }
+    },
+    "DVP": {
+      "equations": "2507.11324v2 p. 6 Eq. (15)",
+      "adversary": "Distance-based; fraction with normalized nearest synthetic distance >= 0.8, rescaled DVP' = 1 - DVP.",
+      "real": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "expected": {
+        "dvp": 0.0,
+        "dvp_prime": 1.0
+      }
+    },
+    "D-MLP": {
+      "equations": "2507.11324v2 p. 6 Section 2.2.3 (deterministic fixed-weight 1-hidden-layer ReLU+sigmoid MLP over k modulo folds)",
+      "adversary": "Binary classifier separating real (1) from synthetic (0); mean exact Mann-Whitney AUROC across k folds.",
+      "real": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "k_folds": 2,
+      "model": {
+        "w1": [
+          [
+            1.0,
+            -0.5
+          ],
+          [
+            -0.5,
+            1.0
+          ]
+        ],
+        "b1": [
+          0.1,
+          -0.2
+        ],
+        "w2": [
+          0.8,
+          -0.6
+        ],
+        "b2": 0.05
+      },
+      "expected": {
+        "fold_aurocs": [
+          0.5,
+          0.5
+        ],
+        "d_mlp": 0.5
+      }
+    },
+    "Authenticity": {
+      "equations": "2507.11324v2 p. 6 Eq. (16)",
+      "adversary": "Distance-based; fraction of real records closer to another real record than to nearest synthetic record; rescaled Auth' = 1 - Auth.",
+      "real": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "expected": {
+        "auth": 0.0,
+        "auth_prime": 1.0
+      }
+    },
+    "ID": {
+      "equations": "2507.11324v2 p. 7 Eqs. (17)-(20) with eps = 1e-8",
+      "adversary": "Entropy-weighted Euclidean distance re-identification score.",
+      "eps": 1e-08,
+      "real": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "expected": {
+        "id": 1.0
+      }
+    },
+    "NSND": {
+      "equations": "2507.11324v2 pp. 7-8 Eq. (21)",
+      "adversary": "Mean min-max normalized nearest synthetic neighbor distance.",
+      "real": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "expected": {
+        "nsnd": 0.08895916643337645
+      }
+    },
+    "NNDR": {
+      "equations": "2507.11324v2 p. 8 Eqs. (22)-(23)",
+      "adversary": "Mean ratio of closest to second-closest real neighbor distance for each synthetic record in projected space Phi^k (1.0 when d1 == 0 or d2 == 0).",
+      "real": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "phi_k": [
+        [
+          0.6,
+          0.8
+        ]
+      ],
+      "expected": {
+        "nndr_identity": 0.22634091340508686,
+        "nndr_projected": 0.24308867233395537
+      }
+    },
+    "DCR": {
+      "equations": "2507.11324v2 pp. 8-9 Eqs. (24)-(25)",
+      "adversary": "Mean nearest synthetic distance in Phi^k; rescaled DCR' = 1 - sigmoid(ln(DCR)) (1.0 at DCR == 0).",
+      "real": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "phi_k": [
+        [
+          0.6,
+          0.8
+        ]
+      ],
+      "expected": {
+        "identity": {
+          "dcr": 0.9806957476904269,
+          "dcr_prime": 0.5048730988421828
+        },
+        "projected": {
+          "dcr": 0.9,
+          "dcr_prime": 0.5263157894736842
+        }
+      }
+    },
+    "MDCR": {
+      "equations": "2507.11324v2 p. 9 Eqs. (26)-(27)",
+      "adversary": "Ratio of median real-to-synthetic nearest distance to median real-to-real nearest distance; MDCR' = sigmoid(MDCR).",
+      "real": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "expected": {
+        "med_yz": 0.14999999999999997,
+        "med_yy": 1.5,
+        "mdcr": 0.09999999999999998,
+        "mdcr_prime": 0.5249791874789399
+      }
+    },
+    "NNAA": {
+      "equations": "2507.11324v2 p. 9 Eq. (28) with verbatim 1/2 erratum restored: NNAA = 0.5 * (p_real + p_synth), NNAA' = 1 - NNAA",
+      "adversary": "Nearest Neighbor Adversarial Accuracy assuming |Y| == |Z| >= 2.",
+      "real": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "expected": {
+        "p_real": 0.0,
+        "p_synth": 0.0,
+        "nnaa": 0.0,
+        "nnaa_prime": 1.0
+      }
+    },
+    "MIR": {
+      "equations": "2507.11324v2 p. 10 Section 2.2.11 (deterministic fixed-weight decision-stump ensemble; recall on real test split)",
+      "adversary": "Classifier trained to distinguish real (1) vs synthetic (0), evaluated by recall TP / (TP + FN) on real test records.",
+      "real_test": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth_test": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "stumps": [
+        {
+          "feature": 0,
+          "threshold": 2.0,
+          "weight": 0.7
+        },
+        {
+          "feature": 1,
+          "threshold": 3.0,
+          "weight": 0.5
+        }
+      ],
+      "bias": -0.1,
+      "threshold": 0.5,
+      "expected": {
+        "tp": 3,
+        "fn": 1,
+        "fp": 3,
+        "tn": 1,
+        "mir": 0.75
+      }
+    },
+    "HiddR": {
+      "equations": "2507.11324v2 p. 10 Eq. (29)",
+      "adversary": "Fraction of synthetic records whose nearest neighbor under Minkowski distance d_M in Phi^k matches its generating parent g(y).",
+      "real": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          2.0
+        ],
+        [
+          3.0,
+          4.0
+        ]
+      ],
+      "synth": [
+        [
+          0.0,
+          0.1
+        ],
+        [
+          1.2,
+          0.0
+        ],
+        [
+          0.1,
+          2.0
+        ],
+        [
+          6.0,
+          8.0
+        ]
+      ],
+      "parent_map": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "phi_k": [
+        [
+          0.6,
+          0.8
+        ]
+      ],
+      "expected": {
+        "hiddr_p2_identity": 0.75,
+        "hiddr_p1_projected": 0.75
+      }
+    },
+    "HitR": {
+      "equations": "2507.11324v2 p. 10 Eqs. (30)-(31) with verbatim Eq. (30) erratum restored: h(a) = (max - min) / 30; unique hit real records / |Y|",
+      "adversary": "Exact categorical match and per-attribute continuous proximity within (max - min) / 30.",
+      "real": [
+        {
+          "cat": [
+            "M",
+            "US"
+          ],
+          "cont": [
+            30.0,
+            100.0
+          ]
+        },
+        {
+          "cat": [
+            "F",
+            "US"
+          ],
+          "cont": [
+            60.0,
+            400.0
+          ]
+        },
+        {
+          "cat": [
+            "M",
+            "EU"
+          ],
+          "cont": [
+            45.0,
+            250.0
+          ]
+        },
+        {
+          "cat": [
+            "F",
+            "EU"
+          ],
+          "cont": [
+            30.0,
+            100.0
+          ]
+        }
+      ],
+      "synth": [
+        {
+          "cat": [
+            "M",
+            "US"
+          ],
+          "cont": [
+            30.5,
+            108.0
+          ]
+        },
+        {
+          "cat": [
+            "F",
+            "US"
+          ],
+          "cont": [
+            65.0,
+            400.0
+          ]
+        },
+        {
+          "cat": [
+            "M",
+            "EU"
+          ],
+          "cont": [
+            45.0,
+            255.0
+          ]
+        }
+      ],
+      "expected": {
+        "thresholds": [
+          1.0,
+          10.0
+        ],
+        "matched_real_count": 2,
+        "hitr": 0.5
+      }
+    }
+  }
+}

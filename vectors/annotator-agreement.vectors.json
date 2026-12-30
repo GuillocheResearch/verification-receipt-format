@@ -1,0 +1,68 @@
+{
+  "metric": "annotator_agreement",
+  "version": "v1",
+  "definition": {
+    "cohen_kappa": "(p_o - p_e) / (1 - p_e) with p_o the observed agreement and p_e = sum over categories of the product of the two raters' marginal proportions",
+    "fleiss_kappa": "N items, k raters, categories j; p_j = column sums / (N k); P_i = (sum_j n_ij^2 - k) / (k (k - 1)); kappa = (mean P_i - sum_j p_j^2) / (1 - sum_j p_j^2)",
+    "use": "Two machine annotators paired with deterministic dual-annotator adjudication; the certificate methods line reports Cohen's kappa between the two annotators and the adjudication rate."
+  },
+  "vectors": [
+    {
+      "rater_a": [
+        "PII",
+        "PII",
+        "NONE",
+        "PII",
+        "NONE",
+        "NONE",
+        "PII",
+        "NONE",
+        "PII",
+        "PII"
+      ],
+      "rater_b": [
+        "PII",
+        "NONE",
+        "NONE",
+        "PII",
+        "NONE",
+        "PII",
+        "PII",
+        "NONE",
+        "PII",
+        "NONE"
+      ],
+      "cohen_kappa": 0.3999999999999999
+    },
+    {
+      "fleiss_table": [
+        [
+          3,
+          0
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "k_raters": 3,
+      "fleiss_kappa": 0.29870129870129847
+    }
+  ]
+}

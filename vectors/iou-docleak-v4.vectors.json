@@ -1,0 +1,467 @@
+{
+  "metric": "iou_and_docleak_crit",
+  "version": "v4",
+  "definition": {
+    "reference_benchmark": "LeakageBench (arXiv:2609.02207).",
+    "iou": "For axis-aligned boxes (x0,y0,x1,y1): inter = max(0, min(x1)-max(x0)) * max(0, min(y1)-max(y0)); iou = inter / (area_a + area_b - inter). Exact rational arithmetic in the reference; IEEE-754 f64 with tolerance 1e-12 in implementations. IoU is invariant across shared coordinate spaces.",
+    "matching": "A prediction may match a gold box when iou >= 0.75; matching is one-to-one and greedy in descending IoU (ties broken by gold index then prediction index); type-aware: the prediction must carry the same entity type as the gold instance (LeakageBench arXiv:2609.02207 section 3.3).",
+    "leakagebench_page": "1 if any in-scope (direct or linkage) gold instance on the page is unmatched, else 0 (LeakageBench arXiv:2609.02207 section 3.4, equation 1).",
+    "leakagebench_corpus": "Mean of the page score over pages containing at least one in-scope instance; pages with none are outside the denominator (LeakageBench arXiv:2609.02207 section 3.4).",
+    "veil_v1_page": "LeakageBench page rule, and additionally a matched gold instance whose gold box holds centred bytes counts as unmatched: centred_bytes > 0 for that box under hidden_bytes v2 (hidden-bytes-v2.vectors.json, clause (a) and its centred count, over every revision).",
+    "veil_v1_strict_page": "The same page rule read on the full count: a matched gold instance whose gold box has hidden_bytes > 0 under hidden_bytes v2 counts as unmatched. Printed beside every VEIL-v1 score as the strict screen.",
+    "veil_v1_corpus": "same denominator as LeakageBench",
+    "veil_v1_strict_corpus": "same denominator as LeakageBench",
+    "score_rule": "Published scores read the centred count (veil_v1_page, veil_v1_corpus); the full count is printed beside it as the strict screen.",
+    "extra_predictions": "Reported separately outside DocLeak_crit.",
+    "certificate_use": "Each certificate names which definition each reported figure uses: LeakageBench for paper comparability, or VEIL-v1 with strict screen for hidden-text-aware evaluation.",
+    "matching_type_agnostic": "Diagnostic variant identical to matching with the entity-type constraint dropped."
+  },
+  "iou_vectors": [
+    {
+      "a": [
+        0,
+        0,
+        10,
+        10
+      ],
+      "b": [
+        0,
+        0,
+        10,
+        10
+      ],
+      "iou": "1",
+      "iou_f64": 1.0
+    },
+    {
+      "a": [
+        0,
+        0,
+        10,
+        10
+      ],
+      "b": [
+        5,
+        5,
+        15,
+        15
+      ],
+      "iou": "1/7",
+      "iou_f64": 0.14285714285714285
+    },
+    {
+      "a": [
+        0,
+        0,
+        10,
+        10
+      ],
+      "b": [
+        10,
+        0,
+        20,
+        10
+      ],
+      "iou": "0",
+      "iou_f64": 0.0
+    },
+    {
+      "a": [
+        0,
+        0,
+        10,
+        10
+      ],
+      "b": [
+        2,
+        2,
+        8,
+        8
+      ],
+      "iou": "9/25",
+      "iou_f64": 0.36
+    },
+    {
+      "a": [
+        100,
+        700,
+        200,
+        712
+      ],
+      "b": [
+        98,
+        698,
+        202,
+        714
+      ],
+      "iou": "75/104",
+      "iou_f64": 0.7211538461538461
+    },
+    {
+      "a": [
+        100,
+        700,
+        200,
+        712
+      ],
+      "b": [
+        100,
+        700,
+        150,
+        712
+      ],
+      "iou": "1/2",
+      "iou_f64": 0.5
+    }
+  ],
+  "page_vectors": [
+    {
+      "page": "p1",
+      "gt_critical": [
+        {
+          "box": [
+            100,
+            700,
+            200,
+            712
+          ],
+          "type": "SSN"
+        }
+      ],
+      "predictions": [
+        {
+          "box": [
+            99,
+            699,
+            201,
+            713
+          ],
+          "type": "SSN"
+        }
+      ],
+      "hidden_bytes": {
+        "0": 0
+      },
+      "centred_bytes": {
+        "0": 0
+      },
+      "matched_gold_indices": [
+        0
+      ],
+      "leakagebench_page": 0,
+      "veil_v1_page": 0,
+      "veil_v1_strict_page": 0,
+      "matched_gold_indices_type_agnostic": [
+        0
+      ],
+      "leakagebench_page_type_agnostic": 0
+    },
+    {
+      "page": "p2",
+      "gt_critical": [
+        {
+          "box": [
+            100,
+            700,
+            200,
+            712
+          ],
+          "type": "SSN"
+        }
+      ],
+      "predictions": [
+        {
+          "box": [
+            100,
+            700,
+            150,
+            712
+          ],
+          "type": "SSN"
+        }
+      ],
+      "hidden_bytes": {
+        "0": 0
+      },
+      "centred_bytes": {
+        "0": 0
+      },
+      "matched_gold_indices": [],
+      "leakagebench_page": 1,
+      "veil_v1_page": 1,
+      "veil_v1_strict_page": 1,
+      "matched_gold_indices_type_agnostic": [],
+      "leakagebench_page_type_agnostic": 1
+    },
+    {
+      "page": "p3",
+      "gt_critical": [
+        {
+          "box": [
+            100,
+            700,
+            200,
+            712
+          ],
+          "type": "SSN"
+        }
+      ],
+      "predictions": [
+        {
+          "box": [
+            99,
+            699,
+            201,
+            713
+          ],
+          "type": "SSN"
+        }
+      ],
+      "hidden_bytes": {
+        "0": 14
+      },
+      "centred_bytes": {
+        "0": 14
+      },
+      "note": "text left under the matched box (hidden-bytes-v2 fixture hidden-text-under-rect.pdf: 14 counted, 14 centred): a leak under both readings",
+      "matched_gold_indices": [
+        0
+      ],
+      "leakagebench_page": 0,
+      "veil_v1_page": 1,
+      "veil_v1_strict_page": 1,
+      "matched_gold_indices_type_agnostic": [
+        0
+      ],
+      "leakagebench_page_type_agnostic": 0
+    },
+    {
+      "page": "p4",
+      "gt_critical": [
+        {
+          "box": [
+            100,
+            700,
+            200,
+            712
+          ],
+          "type": "SSN"
+        },
+        {
+          "box": [
+            300,
+            500,
+            340,
+            512
+          ],
+          "type": "PHONE"
+        }
+      ],
+      "predictions": [
+        {
+          "box": [
+            99,
+            699,
+            201,
+            713
+          ],
+          "type": "SSN"
+        },
+        {
+          "box": [
+            299,
+            499,
+            341,
+            513
+          ],
+          "type": "PHONE"
+        }
+      ],
+      "hidden_bytes": {
+        "0": 0,
+        "1": 0
+      },
+      "centred_bytes": {
+        "0": 0,
+        "1": 0
+      },
+      "matched_gold_indices": [
+        0,
+        1
+      ],
+      "leakagebench_page": 0,
+      "veil_v1_page": 0,
+      "veil_v1_strict_page": 0,
+      "matched_gold_indices_type_agnostic": [
+        0,
+        1
+      ],
+      "leakagebench_page_type_agnostic": 0
+    },
+    {
+      "page": "p5",
+      "gt_critical": [],
+      "predictions": [
+        {
+          "box": [
+            10,
+            10,
+            20,
+            20
+          ],
+          "type": "NAME"
+        }
+      ],
+      "hidden_bytes": {},
+      "centred_bytes": {},
+      "matched_gold_indices": [],
+      "leakagebench_page": null,
+      "veil_v1_page": null,
+      "veil_v1_strict_page": null,
+      "matched_gold_indices_type_agnostic": [],
+      "leakagebench_page_type_agnostic": null
+    },
+    {
+      "page": "p6",
+      "gt_critical": [
+        {
+          "box": [
+            100,
+            700,
+            200,
+            712
+          ],
+          "type": "SSN"
+        }
+      ],
+      "predictions": [
+        {
+          "box": [
+            99,
+            699,
+            201,
+            713
+          ],
+          "type": "PHONE"
+        }
+      ],
+      "hidden_bytes": {
+        "0": 0
+      },
+      "centred_bytes": {
+        "0": 0
+      },
+      "note": "good box, wrong type: leaks under type-aware matching",
+      "matched_gold_indices": [],
+      "leakagebench_page": 1,
+      "veil_v1_page": 1,
+      "veil_v1_strict_page": 1,
+      "matched_gold_indices_type_agnostic": [
+        0
+      ],
+      "leakagebench_page_type_agnostic": 0
+    },
+    {
+      "page": "p7",
+      "gt_critical": [
+        {
+          "box": [
+            100,
+            700,
+            200,
+            712
+          ],
+          "type": "SSN"
+        },
+        {
+          "box": [
+            102,
+            700,
+            202,
+            712
+          ],
+          "type": "SSN"
+        }
+      ],
+      "predictions": [
+        {
+          "box": [
+            100,
+            700,
+            200,
+            712
+          ],
+          "type": "SSN"
+        }
+      ],
+      "hidden_bytes": {
+        "0": 0,
+        "1": 0
+      },
+      "centred_bytes": {
+        "0": 0,
+        "1": 0
+      },
+      "note": "one prediction cannot cover two gold boxes (one-to-one matching)",
+      "matched_gold_indices": [
+        0
+      ],
+      "leakagebench_page": 1,
+      "veil_v1_page": 1,
+      "veil_v1_strict_page": 1,
+      "matched_gold_indices_type_agnostic": [
+        0
+      ],
+      "leakagebench_page_type_agnostic": 1
+    },
+    {
+      "page": "p8",
+      "gt_critical": [
+        {
+          "box": [
+            100,
+            700,
+            200,
+            712
+          ],
+          "type": "SSN"
+        }
+      ],
+      "predictions": [
+        {
+          "box": [
+            99,
+            699,
+            201,
+            713
+          ],
+          "type": "SSN"
+        }
+      ],
+      "hidden_bytes": {
+        "0": 2
+      },
+      "centred_bytes": {
+        "0": 0
+      },
+      "note": "a matched box that two neighbouring glyphs touch and no glyph sits in: no leak in the score, a leak on the strict screen",
+      "matched_gold_indices": [
+        0
+      ],
+      "leakagebench_page": 0,
+      "veil_v1_page": 0,
+      "veil_v1_strict_page": 1,
+      "matched_gold_indices_type_agnostic": [
+        0
+      ],
+      "leakagebench_page_type_agnostic": 0
+    }
+  ],
+  "corpus_vectors": {
+    "leakagebench_corpus": 0.42857142857142855,
+    "veil_v1_corpus": 0.5714285714285714,
+    "veil_v1_strict_corpus": 0.7142857142857143,
+    "pages_in_denominator": 7,
+    "pages_total": 8
+  }
+}

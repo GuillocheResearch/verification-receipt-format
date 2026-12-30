@@ -1,0 +1,56 @@
+{
+  "metric": "post_commit_sampling",
+  "version": "v2",
+  "definition": {
+    "seed": "HMAC-SHA256(key = SHA-256(tst_info_der), msg = 'veil-sample-v1' || 0x00 || buyer_nonce || 0x00 || attested_randomness || 0x00 || commitment_root)",
+    "tst_info_der": "The DER encoding of TSTInfo (RFC 3161 section 2.4.2), namely the CMS SignedData eContent covered by the Time Stamping Authority signature. tsa_token_hash (SHA-256 of the complete stored TimeStampToken) names the stored token for provenance and is excluded from seed derivation.",
+    "order_of_events": "1 seller commits commitment_root (RFC 6962 root of the shard hashes); 2 buyer publishes SHA-256(buyer_nonce) before the commit is timestamped; 3 the RFC 3161 token over the root is obtained; 4 attested randomness is drawn inside the client's enclave and its attestation recorded; 5 buyer reveals buyer_nonce; 6 seed derived; 7 sample drawn",
+    "grinding_resistance": "A seller cannot re-upload data to grind the sample because the seed depends on the signed TSTInfo (issued after commitment and invariant under unsigned ASN.1 wrapper changes), the pre-committed buyer nonce revealed after timestamping, and attested randomness. Freezing tsa_token_hash in the append-only registry log before steps 4 and 5 prevents multi-token selection.",
+    "sampler": "draw i = 0,1,2,...: r_i = first 8 bytes of HMAC-SHA256(seed, 'idx' || i as u64 big-endian) as u64 big-endian; reject if r_i >= 2^64 - (2^64 mod n); index = r_i mod n; skip indices already drawn (without replacement)",
+    "verification_properties": "(a) Changing any seller-controlled byte of committed data changes commitment_root and therefore TSTInfo and the derived seed; (b) re-encoding any unsigned region of the RFC 3161 token (digestAlgorithms, certificates, crls) while TSTInfo remains byte-identical leaves the seed unchanged."
+  },
+  "vectors": [
+    {
+      "tst_info_der_hex": "30818022222222222222222222222222222222222222222222222222222222222222222222222222222222",
+      "buyer_nonce_hex": "5412dbdd620f02f6b69f0d55534074c5a506fbed8c2cdb458ca77d79eaca5f7c",
+      "attested_randomness_hex": "eff46c90ebf9832fe289f25d7fdc662d4ac046080471df77ce70cc145485a83d",
+      "commitment_root": "5dc9da79a70659a9ad559cb701ded9a2ab9d823aad2f4960cfe370eff4604328",
+      "seed": "238df9e9821c4b5afe0e7ffe61ba65a3c2ea439424fd0a4777b04d8ad3a653e3",
+      "n": 1000,
+      "count": 10,
+      "indices": [
+        471,
+        678,
+        514,
+        31,
+        311,
+        85,
+        88,
+        90,
+        324,
+        574
+      ],
+      "draws_consumed": 10
+    },
+    {
+      "tst_info_der_hex": "30818022222222222222222222222222222222222222222222222222222222222222222222222222222222",
+      "buyer_nonce_hex": "5412dbdd620f02f6b69f0d55534074c5a506fbed8c2cdb458ca77d79eaca5f7c",
+      "attested_randomness_hex": "eff46c90ebf9832fe289f25d7fdc662d4ac046080471df77ce70cc145485a83d",
+      "commitment_root": "5dc9da79a70659a9ad559cb701ded9a2ab9d823aad2f4960cfe370eff4604328",
+      "seed": "238df9e9821c4b5afe0e7ffe61ba65a3c2ea439424fd0a4777b04d8ad3a653e3",
+      "n": 7,
+      "count": 7,
+      "indices": [
+        5,
+        3,
+        0,
+        1,
+        2,
+        4,
+        6
+      ],
+      "draws_consumed": 11,
+      "note": "full permutation of a 7-element set"
+    }
+  ]
+}

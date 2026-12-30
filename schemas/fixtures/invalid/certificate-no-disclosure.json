@@ -1,0 +1,91 @@
+{
+  "schema_version": "certificate/v1",
+  "certificate_id": "2222222222222222222222222222222222222222222222222222222222222222",
+  "issuer": "Independent Attestation Company",
+  "signer": {
+    "name": "Guilloché Research Corporation Corporate KMS HSM (FIPS 140-3 Level 3)",
+    "credentials": [
+      "AWS KMS FIPS 140-3 Level 3 HSM",
+      "RFC 3161 Dual-TSA Sealed"
+    ],
+    "single_signer": true,
+    "co_signer": null
+  },
+  "subject": {
+    "kind": "dataset",
+    "hash_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "description": "Public company-archive corpus v1 de-identified with Presidio 2.2",
+    "producer": "Presidio 2.2 (open tool), run by the seller",
+    "manifest_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "affiliation_label": "unaffiliated",
+  "recipient": "public",
+  "issued_at": "2026-11-21T09:00:00Z",
+  "expires_at": "2027-05-21T09:00:00Z",
+  "methods": {
+    "attacker_tiers": [
+      "T0-public-only",
+      "T1-public-plus-one-release"
+    ],
+    "sample_procedure": "post-commit-unpredictable",
+    "sample_seed_provenance": {
+      "commitment_root": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "tsa_token_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+      "buyer_nonce_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+      "attestation_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+      "seed_hash": "5555555555555555555555555555555555555555555555555555555555555555"
+    },
+    "gold_labels": {
+      "annotators": 2,
+      "annotator_kind": "machine",
+      "adjudicator": "Guilloché Research Corporation Automated Dual-Annotator Adjudicator",
+      "cohen_kappa": 0.71,
+      "adjudication_rate": 0.08
+    },
+    "evaluator_calibration": {
+      "ece": 0.031,
+      "bins": 10
+    },
+    "metrics": [
+      {
+        "name": "membership_inference_roc",
+        "canon_ref": "C5:membership-inference-roc.vectors.json",
+        "attacker_tier": "T1-public-plus-one-release",
+        "value": 0.54,
+        "unit": "auc",
+        "ci_95": [
+          0.49,
+          0.59
+        ],
+        "run_id": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      {
+        "name": "k_anonymity_and_composition",
+        "canon_ref": "C5:k-anonymity-composition.vectors.json",
+        "attacker_tier": "T0-public-only",
+        "value": 5,
+        "unit": "k",
+        "run_id": "7777777777777777777777777777777777777777777777777777777777777777"
+      }
+    ],
+    "dp_release": {
+      "mechanism_version": "dp-tail-clipped-v2",
+      "epsilon": 1.0,
+      "clip_bound": 1.0,
+      "clip_lo": 0.0,
+      "clip_hi": 1.0,
+      "n": 10000,
+      "release_label": "rel-2026-dp-v2-0001",
+      "epsilon_sum": 2.0
+    }
+  },
+  "results_statement": "This certificate reports measured leakage under the stated attacker tiers, sample procedure, and metrics. It is not a statement that the subject is safe, anonymous, or free of residual risk.",
+  "tenet7_printed": true,
+  "registry_entry_id": null,
+  "verifier_build_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+  "timestamp_token_hash": "9999999999999999999999999999999999999999999999999999999999999999",
+  "signature": {
+    "profile": "PAdES-B-LT",
+    "value_hex": "abcdef"
+  }
+}

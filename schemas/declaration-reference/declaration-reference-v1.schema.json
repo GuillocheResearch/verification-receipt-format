@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guillocheresearch.com/schemas/verification-receipt/v0/declaration-reference-v1.schema.json",
+  "title": "Guilloché Research Corporation Detached Public Declaration Reference (v1)",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "declaration-reference/v1"
+    },
+    "declaration_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "fetched_url": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?(Z|[+-][0-9]{2}:[0-9]{2})$"
+    },
+    "fetched_sha256_matches": {
+      "type": "boolean"
+    },
+    "public_schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "public_schema_commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "public_schema_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "validates": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema_version",
+    "declaration_sha256",
+    "fetched_url",
+    "fetched_at",
+    "fetched_sha256_matches",
+    "public_schema_version",
+    "public_schema_commit",
+    "public_schema_sha256",
+    "validates"
+  ],
+  "additionalProperties": false
+}

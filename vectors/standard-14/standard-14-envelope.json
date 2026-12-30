@@ -1,0 +1,289 @@
+{
+  "data": "standard_14_reader_envelope",
+  "version": "v1",
+  "provenance": "Envelope over Adobe Core 14 metrics (standard-14-metrics.json) and pdfjs-dist 4.10.38 standard_fonts (pinned by SHA-256 below under LICENSE_LIBERATION and LICENSE_FOXIT).",
+  "units": "thousandths of the font size",
+  "use": "hidden_bytes v2, clause a_standard_14: a simple font whose /BaseFont is one of these twelve names takes envelope.ascent and envelope.descent in place of the published figures",
+  "fonts": {
+    "Courier": {
+      "published": {
+        "ascent": 629,
+        "descent": -157
+      },
+      "file": {
+        "name": "FoxitFixed.pfb",
+        "bytes": 17597,
+        "sha256": "b6c8fe53f134b8b6d4578cd2d544df4cee9624c4efa8d51a560fb40ea296101b",
+        "read_as": "CFF: FontBBox top and bottom of the Top DICT, FontMatrix 0.001",
+        "units_per_em": 1000,
+        "top": 803,
+        "bottom": -249
+      },
+      "file_figures": {
+        "ascent": 803.0,
+        "descent": -249.0
+      },
+      "envelope": {
+        "ascent": 803.0,
+        "descent": -249.0
+      }
+    },
+    "Courier-Bold": {
+      "published": {
+        "ascent": 629,
+        "descent": -157
+      },
+      "file": {
+        "name": "FoxitFixedBold.pfb",
+        "bytes": 18055,
+        "sha256": "f1b7159702973f54fc86254ea38bcf3712b2a736eb3a0995751e9f4bb45ad603",
+        "read_as": "CFF: FontBBox top and bottom of the Top DICT, FontMatrix 0.001",
+        "units_per_em": 1000,
+        "top": 811,
+        "bottom": -249
+      },
+      "file_figures": {
+        "ascent": 811.0,
+        "descent": -249.0
+      },
+      "envelope": {
+        "ascent": 811.0,
+        "descent": -249.0
+      }
+    },
+    "Courier-BoldOblique": {
+      "published": {
+        "ascent": 629,
+        "descent": -157
+      },
+      "file": {
+        "name": "FoxitFixedBoldItalic.pfb",
+        "bytes": 19151,
+        "sha256": "8a000945843bd31add06aee63bf9fd41b7578b4f3242a4b7cd46349ad9d24d4d",
+        "read_as": "CFF: FontBBox top and bottom of the Top DICT, FontMatrix 0.001",
+        "units_per_em": 1000,
+        "top": 811,
+        "bottom": -249
+      },
+      "file_figures": {
+        "ascent": 811.0,
+        "descent": -249.0
+      },
+      "envelope": {
+        "ascent": 811.0,
+        "descent": -249.0
+      }
+    },
+    "Courier-Oblique": {
+      "published": {
+        "ascent": 629,
+        "descent": -157
+      },
+      "file": {
+        "name": "FoxitFixedItalic.pfb",
+        "bytes": 18746,
+        "sha256": "5007faf8320fa1fcc08b8894b356ad976f60b992ba29ee5272578bbdebaf3876",
+        "read_as": "CFF: FontBBox top and bottom of the Top DICT, FontMatrix 0.001",
+        "units_per_em": 1000,
+        "top": 803,
+        "bottom": -249
+      },
+      "file_figures": {
+        "ascent": 803.0,
+        "descent": -249.0
+      },
+      "envelope": {
+        "ascent": 803.0,
+        "descent": -249.0
+      }
+    },
+    "Helvetica": {
+      "published": {
+        "ascent": 718,
+        "descent": -207
+      },
+      "file": {
+        "name": "LiberationSans-Regular.ttf",
+        "bytes": 139512,
+        "sha256": "f8ace1f892b2bd9dc1792ba7f097fa7588f84fed48321480e04de5390828221f",
+        "read_as": "TrueType: hhea ascender and descender over head unitsPerEm",
+        "units_per_em": 2048,
+        "top": 1854,
+        "bottom": -434
+      },
+      "file_figures": {
+        "ascent": 905.2734375,
+        "descent": -211.9140625
+      },
+      "envelope": {
+        "ascent": 905.2734375,
+        "descent": -211.9140625
+      }
+    },
+    "Helvetica-Bold": {
+      "published": {
+        "ascent": 718,
+        "descent": -207
+      },
+      "file": {
+        "name": "LiberationSans-Bold.ttf",
+        "bytes": 137052,
+        "sha256": "361c61b82d575c5c35fd9157fda8b0194bcfcd0d88ea8521a4fb5dd53d33dddc",
+        "read_as": "TrueType: hhea ascender and descender over head unitsPerEm",
+        "units_per_em": 2048,
+        "top": 1854,
+        "bottom": -434
+      },
+      "file_figures": {
+        "ascent": 905.2734375,
+        "descent": -211.9140625
+      },
+      "envelope": {
+        "ascent": 905.2734375,
+        "descent": -211.9140625
+      }
+    },
+    "Helvetica-BoldOblique": {
+      "published": {
+        "ascent": 718,
+        "descent": -207
+      },
+      "file": {
+        "name": "LiberationSans-BoldItalic.ttf",
+        "bytes": 135124,
+        "sha256": "a224075ac17495ad0a3af3bc0a419ac0704a8b3fd1095456201fb9b095fc281d",
+        "read_as": "TrueType: hhea ascender and descender over head unitsPerEm",
+        "units_per_em": 2048,
+        "top": 1854,
+        "bottom": -434
+      },
+      "file_figures": {
+        "ascent": 905.2734375,
+        "descent": -211.9140625
+      },
+      "envelope": {
+        "ascent": 905.2734375,
+        "descent": -211.9140625
+      }
+    },
+    "Helvetica-Oblique": {
+      "published": {
+        "ascent": 718,
+        "descent": -207
+      },
+      "file": {
+        "name": "LiberationSans-Italic.ttf",
+        "bytes": 162036,
+        "sha256": "832b4406dbef23628800d3aaad21048534ac84d7e3ad955be83b8172ed8ef512",
+        "read_as": "TrueType: hhea ascender and descender over head unitsPerEm",
+        "units_per_em": 2048,
+        "top": 1854,
+        "bottom": -434
+      },
+      "file_figures": {
+        "ascent": 905.2734375,
+        "descent": -211.9140625
+      },
+      "envelope": {
+        "ascent": 905.2734375,
+        "descent": -211.9140625
+      }
+    },
+    "Times-Roman": {
+      "published": {
+        "ascent": 683,
+        "descent": -217
+      },
+      "file": {
+        "name": "FoxitSerif.pfb",
+        "bytes": 19469,
+        "sha256": "4f57d2b9d884af8f907bf22df6019b52d86cbf6214fdbd02b1ae05472a543f35",
+        "read_as": "CFF: FontBBox top and bottom of the Top DICT, FontMatrix 0.001",
+        "units_per_em": 1000,
+        "top": 878,
+        "bottom": -250
+      },
+      "file_figures": {
+        "ascent": 878.0,
+        "descent": -250.0
+      },
+      "envelope": {
+        "ascent": 878.0,
+        "descent": -250.0
+      }
+    },
+    "Times-Bold": {
+      "published": {
+        "ascent": 683,
+        "descent": -217
+      },
+      "file": {
+        "name": "FoxitSerifBold.pfb",
+        "bytes": 19395,
+        "sha256": "0bdf4b04e964139818d51eda03d566ba999fc3ba2421b1c6c51f9dc969022e80",
+        "read_as": "CFF: FontBBox top and bottom of the Top DICT, FontMatrix 0.001",
+        "units_per_em": 1000,
+        "top": 889,
+        "bottom": -250
+      },
+      "file_figures": {
+        "ascent": 889.0,
+        "descent": -250.0
+      },
+      "envelope": {
+        "ascent": 889.0,
+        "descent": -250.0
+      }
+    },
+    "Times-BoldItalic": {
+      "published": {
+        "ascent": 683,
+        "descent": -217
+      },
+      "file": {
+        "name": "FoxitSerifBoldItalic.pfb",
+        "bytes": 20733,
+        "sha256": "a406cac82583bf98175cb62c87ed5e95c45fbb34eece63a10b0a13e793cb2e10",
+        "read_as": "CFF: FontBBox top and bottom of the Top DICT, FontMatrix 0.001",
+        "units_per_em": 1000,
+        "top": 869,
+        "bottom": -250
+      },
+      "file_figures": {
+        "ascent": 869.0,
+        "descent": -250.0
+      },
+      "envelope": {
+        "ascent": 869.0,
+        "descent": -250.0
+      }
+    },
+    "Times-Italic": {
+      "published": {
+        "ascent": 683,
+        "descent": -217
+      },
+      "file": {
+        "name": "FoxitSerifItalic.pfb",
+        "bytes": 21227,
+        "sha256": "610ae0687198045c4db5d1a6650fd5e92536631706382eb8b72e38df578d0ae9",
+        "read_as": "CFF: FontBBox top and bottom of the Top DICT, FontMatrix 0.001",
+        "units_per_em": 1000,
+        "top": 868,
+        "bottom": -250
+      },
+      "file_figures": {
+        "ascent": 868.0,
+        "descent": -250.0
+      },
+      "envelope": {
+        "ascent": 868.0,
+        "descent": -250.0
+      }
+    }
+  },
+  "unresolved": [
+    "Symbol",
+    "ZapfDingbats"
+  ]
+}

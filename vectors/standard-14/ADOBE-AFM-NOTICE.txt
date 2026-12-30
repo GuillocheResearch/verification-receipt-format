@@ -1,0 +1,20 @@
+Notice for vectors/standard-14/standard-14-metrics.json
+==================================================================
+
+The data file beside this notice is derived from Adobe's font metrics for the 14 PDF core fonts
+(the Core 14 AFM files). It is a modification of those files and states so in its own
+"modification_note": it retains each font's copyright and notice lines, its Ascender and
+Descender, and its character widths arranged by PDF base encoding, omitting every other AFM field.
+The AFM files themselves are not in this repository; each source AFM file is pinned by SHA-256.
+
+Adobe's mandatory notice paragraph (SPDX APAFML) follows unmodified:
+
+==================================================================
+
+This file and the 14 PostScript(R) AFM files it accompanies may be used, copied, 
+and distributed for any purpose and without charge, with or without modification, 
+provided that all copyright notices are retained; that the AFM files are not 
+distributed without this file; that all modifications to this file or any of 
+the AFM files are prominently noted in the modified file(s); and that this 
+paragraph is not modified. Adobe Systems has no responsibility or obligation 
+to support the use of the AFM files.

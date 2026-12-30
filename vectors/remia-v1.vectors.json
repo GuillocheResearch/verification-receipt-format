@@ -1,0 +1,349 @@
+{
+  "schema_version": "c5-vectors/v1",
+  "metric_suite": "remia-v1",
+  "source_paper": {
+    "arxiv_id": "arXiv:2605.14686v1",
+    "title": "ReMIA: a Powerful and Efficient Alternative to Membership Inference Attacks against Synthetic Data Generators",
+    "authors": [
+      "Davide Scassola",
+      "Andrea Coser",
+      "Sebastiano Saccani"
+    ],
+    "dated": "2026-05-14",
+    "pdf_sha256": "102acb08dd761df434968e170732a47f6ad70b761d13bc539db9852cd3766177",
+    "sections": "Section 4.2-4.4, Algorithm 1 (p. 5), Section 5 score clipping (p. 8), Appendix A.1 (p. 14)"
+  },
+  "critique_caveat": "Diagnostic empirical metric only (arXiv:2601.22434v2 Sections 6.1-6.4, Tables 1-3, Figure 5): average-case empirical privacy scores lack formal worst-case bounds and plausible deniability, fail composition across repeated releases, and can pass even while leaking all test records (Figure 5b) or all training outliers (Figure 5c). Raw un-DP outputs over protected human records must never be released on certificates without dp_tail_clipped_release v2.",
+  "determinism_contract": {
+    "summation": "SignedExactSum (permutation-invariant exact summation)",
+    "auroc": "exact Mann-Whitney U with 0.5 tie weight",
+    "smoothing": "centered rolling mean with window = max(1, round(0.10 * N))",
+    "stop_rule": "k = min{i | P_train[i] >= 0.99}, fallback to N - 1 if threshold never reached",
+    "wilson_z_95": 1.959963984540054,
+    "tolerance_abs": 1e-12
+  },
+  "cases": [
+    {
+      "name": "leaky_two_run_generator",
+      "s1": [
+        [
+          2.0,
+          1.0
+        ],
+        [
+          2.5,
+          1.2
+        ],
+        [
+          1.8,
+          0.9
+        ],
+        [
+          2.2,
+          1.1
+        ]
+      ],
+      "s2": [
+        [
+          -2.0,
+          -1.0
+        ],
+        [
+          -2.4,
+          -1.3
+        ],
+        [
+          -1.9,
+          -0.8
+        ],
+        [
+          -2.1,
+          -1.2
+        ]
+      ],
+      "t1": [
+        [
+          1.6,
+          0.7
+        ],
+        [
+          1.9,
+          0.8
+        ],
+        [
+          -0.2,
+          0.1
+        ],
+        [
+          1.1,
+          0.5
+        ]
+      ],
+      "t2": [
+        [
+          -1.7,
+          -0.8
+        ],
+        [
+          -1.5,
+          -0.6
+        ],
+        [
+          0.3,
+          -0.1
+        ],
+        [
+          -1.2,
+          -0.4
+        ]
+      ],
+      "snapshots": [
+        {
+          "step": 1,
+          "weights": [
+            0.1,
+            0.0
+          ],
+          "bias": 0.0
+        },
+        {
+          "step": 2,
+          "weights": [
+            0.4,
+            0.2
+          ],
+          "bias": 0.0
+        },
+        {
+          "step": 3,
+          "weights": [
+            1.0,
+            0.5
+          ],
+          "bias": 0.0
+        },
+        {
+          "step": 4,
+          "weights": [
+            1.4,
+            0.8
+          ],
+          "bias": 0.0
+        },
+        {
+          "step": 5,
+          "weights": [
+            1.8,
+            1.0
+          ],
+          "bias": 0.0
+        }
+      ],
+      "stop_threshold": 0.99,
+      "expected": {
+        "feature_means": [
+          0.012500000000000039,
+          -0.012499999999999997
+        ],
+        "feature_stds": [
+          2.1245220050637275,
+          1.0740548170368214
+        ],
+        "smoothing_window": 1,
+        "p_train": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "p_target": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375
+        ],
+        "p_target_smoothed": [
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375,
+          0.9375
+        ],
+        "stop_step_index": 0,
+        "reached_stop_threshold": true,
+        "remia_score_raw": 0.9375,
+        "remia_score_clipped": 0.9375,
+        "target_accuracy_wilson_95": {
+          "point": 0.75,
+          "lower_95": 0.40927543031016883,
+          "upper_95": 0.9285207872478909,
+          "successes": 6,
+          "total": 8
+        }
+      }
+    },
+    {
+      "name": "balanced_non_leaky_floor_clip",
+      "s1": [
+        [
+          2.0,
+          1.0
+        ],
+        [
+          2.5,
+          1.2
+        ],
+        [
+          1.8,
+          0.9
+        ],
+        [
+          2.2,
+          1.1
+        ]
+      ],
+      "s2": [
+        [
+          -2.0,
+          -1.0
+        ],
+        [
+          -2.4,
+          -1.3
+        ],
+        [
+          -1.9,
+          -0.8
+        ],
+        [
+          -2.1,
+          -1.2
+        ]
+      ],
+      "t1": [
+        [
+          -1.0,
+          0.5
+        ],
+        [
+          1.0,
+          -0.5
+        ],
+        [
+          -0.5,
+          -0.5
+        ],
+        [
+          0.5,
+          0.5
+        ]
+      ],
+      "t2": [
+        [
+          1.0,
+          0.5
+        ],
+        [
+          -1.0,
+          -0.5
+        ],
+        [
+          0.5,
+          -0.5
+        ],
+        [
+          -0.5,
+          0.5
+        ]
+      ],
+      "snapshots": [
+        {
+          "step": 1,
+          "weights": [
+            0.1,
+            0.0
+          ],
+          "bias": 0.0
+        },
+        {
+          "step": 2,
+          "weights": [
+            0.4,
+            0.2
+          ],
+          "bias": 0.0
+        },
+        {
+          "step": 3,
+          "weights": [
+            1.0,
+            0.5
+          ],
+          "bias": 0.0
+        },
+        {
+          "step": 4,
+          "weights": [
+            1.4,
+            0.8
+          ],
+          "bias": 0.0
+        },
+        {
+          "step": 5,
+          "weights": [
+            1.8,
+            1.0
+          ],
+          "bias": 0.0
+        }
+      ],
+      "stop_threshold": 0.99,
+      "expected": {
+        "feature_means": [
+          0.012500000000000039,
+          -0.012499999999999997
+        ],
+        "feature_stds": [
+          2.1245220050637275,
+          1.0740548170368214
+        ],
+        "smoothing_window": 1,
+        "p_train": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "p_target": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "p_target_smoothed": [
+          0.5,
+          0.5,
+          0.5,
+          0.5,
+          0.5
+        ],
+        "stop_step_index": 0,
+        "reached_stop_threshold": true,
+        "remia_score_raw": 0.5,
+        "remia_score_clipped": 0.5,
+        "target_accuracy_wilson_95": {
+          "point": 0.5,
+          "lower_95": 0.21521606221387757,
+          "upper_95": 0.7847839377861224,
+          "successes": 4,
+          "total": 8
+        }
+      }
+    }
+  ]
+}

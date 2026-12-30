@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Cite this specification using the metadata below."
+type: dataset
+title: "Guilloché Research Corporation Format Specification v0"
+version: "0.1.0"
+date-released: "2026-12-30"
+license: Apache-2.0
+repository-code: "https://github.com/GuillocheResearch/verification-receipt-format"
+authors:
+  - name: "Guilloché Research Corporation"

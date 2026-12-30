@@ -1,0 +1,1059 @@
+{
+  "metric": "hidden_bytes",
+  "version": "v2",
+  "definition": {
+    "box": "a redaction region in PDF user-space points (x0,y0,x1,y1) on one page",
+    "hidden_bytes(box)": "the number of bytes of text that remain extractable from the page's content after rendering and that count for the box under clauses (a) to (e):",
+    "clauses": {
+      "a": "text-showing operators (Tj, TJ, ', \") in the page content stream and any Form XObjects: a byte of a shown string counts for a box when the rectangle of its glyph meets the box (two closed rectangles meet when they share at least one point). The glyph rectangle is built in text space. Its horizontal side runs from the glyph's origin over the glyph's own width: the font's width for that code, in thousandths, times the font size, times the horizontal scaling. Character spacing, word spacing and TJ adjustments move the next glyph's origin and add no width. Its vertical side is set by the font's Descent and Ascent as a_vertical_side states, moved by the text rise. The rectangle is carried to user space by the text matrix and the current transformation matrix, and its bounding rectangle there is the one tested; edges are compared as computed in double precision, with no tolerance. A glyph whose width cannot be computed makes its own bytes, and every later byte up to the next line move, unresolved for every box.",
+      "a_vertical_side": "The vertical side runs from the lower of the font Descent and the baseline to the higher of the font Ascent and half the font size. Descent and Ascent come from the FontDescriptor (for an Identity-H font, the descendant descriptor), with Descent taken below the baseline whatever its sign. For a Standard 14 font name, the side is the wider of the descriptor pair and the Standard 14 envelope pair (a_standard_14). When a font gives no Ascent or no Descent, or gives zero for either, the glyph uses a tall rectangle from two font sizes below the baseline to two above it, and any box meeting that rectangle marks the bytes unresolved.",
+      "a_standard_14": "Data file standard-14/standard-14-metrics.json holds Descent, Ascent, and 256-entry width tables for the 14 standard PDF fonts across Standard, WinAnsi, MacRoman, and built-in Symbol/ZapfDingbats encodings, derived from Adobe Core 14 AFM files under ADOBE-AFM-NOTICE.txt. Widths apply to simple Standard 14 fonts lacking /Widths. Descent and Ascent for the twelve text Standard 14 fonts take the wider envelope in standard-14/standard-14-envelope.json (covering both Adobe AFM and pdf.js 4.10.38 substitute fonts under LICENSE_LIBERATION and LICENSE_FOXIT). Symbol and ZapfDingbats take the tall unresolved rectangle of a_vertical_side. Other encodings or /Differences on Standard 14 fonts leave width unknown (unresolved).",
+      "a_blanks": "A byte whose code is a blank does not count for a box; it is reported for that box as a blank byte. A code is a blank when both of these hold. First, every table of its font that the scanner can read gives the code U+0020 or U+00A0. For a simple font the tables are /ToUnicode, where present, and the font's encoding: /Encoding with its /Differences or, for one of the standard 14 fonts with no /Encoding, the built-in encoding in the canon data of a_standard_14. For an Identity-H font the table is /ToUnicode. A font with no /ToUnicode and no encoding the scanner can read has no blanks, and the same holds for a font whose descriptor marks it symbolic and that has no /ToUnicode. Second, the font's tables give that character to no other code, apart from the second code a base encoding itself assigns to the space (160 in WinAnsiEncoding, 202 in MacRomanEncoding). When blanks from more than one font meet one box, all of them count.",
+      "a_blanks_rules": "Five deterministic rules resolve blank classification on the strict side: (1) Base encoding space codes come from blank_codes in standard-14/standard-14-metrics.json; an encoding dictionary with no /BaseEncoding yields no blanks. (2) In /Differences, space and uni0020 map to U+0020; nbspace, nonbreakingspace, and uni00A0 map to U+00A0; any other glyph name maps to neither and counts as non-blank. (3) When blanks from multiple fonts meet one box, all count as counted bytes (and centred bytes when their mid-point falls inside the box). (4) A /ToUnicode CMap containing cidchar, cidrange, notdefchar, or notdefrange sections, or any mapping section after endcmap, yields no blanks. (5) Base-encoding space codes exempt only each other; adding another space code in /Differences removes blank status for that code and the base space codes.",
+      "a_centred": "For each box the scanner also reports centred bytes: the bytes counted under (a) whose glyph has its mid-point in the box, edges included. The mid-point lies half the glyph's width along from its origin and one quarter of the font size, with its sign, above the baseline, moved by the text rise, and is carried to user space as the rectangle is. It is compared with the box edges as computed in double precision, with no tolerance. The pass condition is unchanged: no counted byte and no unresolved byte.",
+      "a_replacement_text": "Every /ActualText string of a marked-content property list reachable from the page content, Form XObjects, annotation normal appearances (/AP /N across all states), or soft-mask groups counts by presence under clause (a) with all stored bytes for every box on the page, across every revision (d). Inline BDC/DP dictionaries count once per operator read; /Properties resource dictionaries count once per content stream read under those resources. Zero-length strings count zero; non-string resolved values are refused. Replacement text is never blank, never centred, and never a clause (e) text run.",
+      "a_text_object": "Inside a text object (BT to ET), once a q or Q operator has been read, every byte shown before that text object's ET is unresolved for every box. Operators q and Q continue to act normally on the current transformation matrix.",
+      "a_widths": "For a simple font carrying /Widths, codes in [/FirstChar, /LastChar] use their entry; codes outside the range or beyond a short /Widths array use FontDescriptor /MissingWidth when declared; otherwise width is unknown and that glyph plus every later byte until the next line move is unresolved for every box. Standard 14 data supplies no width when /Widths exists.",
+      "a_soft_mask": "When a gs operator selects an ExtGState whose /SMask is a dictionary, the transparency group named by /G is read at that point as a painted Form XObject under the group /Matrix and current transformation matrix, inheriting graphics and text state at the gs operator. /SMask /None reads nothing.",
+      "b": "/Contents of annotations whose /Rect intersects the box",
+      "c": "form-field /V values whose widget /Rect intersects the box",
+      "d": "all of the above in every revision reachable through the /Prev chain (incremental updates)",
+      "e": "XMP metadata strings that contain any byte sequence equal to a text run found inside the box in any revision. A text run found inside the box is the bytes of one show operator, the strings of a TJ array joined in order, when at least one of its bytes counts under (a)."
+    },
+    "unit": "bytes of the PDF string object as stored (not glyphs, not characters)",
+    "reported_per_box": "hidden_bytes(box), the sum of the bytes counted under (a), (b), (c) and (e), each over every revision (d); blank bytes (a_blanks); centred bytes (a_centred); unresolved bytes",
+    "pass_condition": "hidden_bytes(box) == 0 and no unresolved byte, for every redaction box on the page",
+    "which_count_is_read": "a pass and a certificate read hidden_bytes(box), the full count; the published score reads centred bytes, with the full count printed beside it as the strict screen (iou-docleak-v4.vectors.json, score_rule)",
+    "centred_count_limits": [
+      "A secret whose ink lies wholly below or wholly above a quarter of the font size reads zero on the centred count: low punctuation (full stops, commas, underscores), high marks (asterisks, quotation marks, the degree sign, superscript figures, ordinal marks), and in some faces a hyphen, dash or tilde on its own.",
+      "A glyph reads centred only when the box holds the point a quarter of the font size above its baseline at half its width. Text beside the box whose rectangle reaches in, a box whose lower edge is above that point, and a box over less than half of one wide glyph all read counted and read zero on the centred count.",
+      "A glyph whose declared width is far from its drawn width has its mid-point moved sideways.",
+      "On text set at an angle to the page edges a perfect redaction does not read centred 0.",
+      "An answer-key box built from the glyph rectangles of clause (a) inherits whatever height the font declares, and on a font that declares very tall or very deep letters a perfect redaction then reads centred above 0; a box tight to the ink does not.",
+      "Invisible characters that are not ordinary spaces (zero-width and thin spaces) are not blanks under a_blanks and read as centred bytes when their mid-point is in the box.",
+      "A perfect redaction reads centred 0 while the answer-key box extends past the item's glyph rectangles by less than half the advance of the nearest neighbouring glyph, less any kerning: 0.0955 of the font size for a Helvetica straight apostrophe, which is 0.76 points at 8 points."
+    ],
+    "out_of_sight": [
+      "Glyph outlines: the rule uses the metrics a font declares, and for a standard 14 name the envelope of a_standard_14, with the floor of a_vertical_side, and the font program stays unread. A font program that draws its letters away from the place its metrics declare is outside what the rule can see, and so is a font built so that its space draws a letter, used alone in a box.",
+      "Type3 fonts, vertical writing, CMaps other than Identity-H and /Differences on a standard 14 font stay unresolved, and unresolved is never a pass.",
+      "Clause (e) keeps whole operators as its text runs: for a line shown by one operator, an XMP copy of the secret alone is not matched (fixture v2-21).",
+      "Text that is clipped away or drawn off the page still counts.",
+      "Under hidden_bytes(box), a glyph that shares an edge with an exact box is decided by the last digit of the arithmetic; fixtures v2-17, v2-18 and v2-42 fix the three cases that are exact.",
+      "Replacement text counts for every box of its page whatever its place (a_replacement_text), so a page that carries harmless replacement text, which tagged files use for ligatures and hyphens, does not pass; how often real pages carry it is not measured. Other accessibility text is unread: the structure tree with its /ActualText, /Alt and /E entries, /Alt and /E in property lists, and a form field's /TU (of what ISO/IEC 27038:2014 clause 9, Test 5, would read, the count takes replacement text alone).",
+      "Text shown after a q or a Q inside a text object, and a code that /Widths leaves out with no /MissingWidth declared, read unresolved (a_text_object, a_widths), which is never a pass; how often real pages carry either is not measured.",
+      "Document properties and metadata are not read by this count (ISO/IEC 27038:2014 clauses 5.1 and 8; clause 9, Test 1): the document information dictionary, bookmarks, embedded files and page-piece dictionaries. Clause (e) reads XMP against a text run still found inside a box, so an XMP copy of text that is gone from the page is not counted, and clause (e) alone never turns a pass into a fail. Since 2026-11-17 document_carriers v1 (document-carriers-v1.vectors.json) counts the document information dictionary, XMP packets, bookmarks and embedded files by presence, entries and bytes, and the pages that carry a page-piece dictionary; that count judges nothing and enters no score and no pass condition.",
+      "Images are unread (ISO/IEC 27038:2014 clauses 6.3, 6.5.3 and 8; Annex A): image XObjects, inline images and thumbnails. A picture of the text left under a drawn rectangle reads zero and no pixel is inspected, so a scanned page with no text layer whose image is left whole under a drawn rectangle reads as a pass. Since 2026-11-17 drawn_rectangles v1 counts the pictures painted under each drawn rectangle, and document_carriers v1 the pages that carry a thumbnail, by presence; neither reads a pixel or judges what a picture shows.",
+      "Text drawn as vector outlines is unread (ISO/IEC 27038:2014 Annex A, item 4): path operators carry no bytes of text.",
+      "Objects that no revision's page reaches are not read by this count (ISO/IEC 27038:2014 clause 8, recovery by any software tool). Clause (d) reads the revisions of the /Prev chain and of a linearized file's entry chain, and nothing else in the file. Since 2026-11-17 document_carriers v1 counts such objects by presence, as leftovers and as document-level objects, with their streams' stored bytes; that count judges nothing.",
+      "No page is rendered, printed or read by OCR (ISO/IEC 27038:2014 clause 9, Tests 2 and 4). Shown text counts whatever its visibility, text in an optional content group that is off on screen included; what a printer or an OCR engine would recover from pixels is not measured.",
+      "What the length, place or spacing of a redaction mark reveals about the removed text is not measured (ISO/IEC 27038:2014 clause 6.6; its ENHANCED level, 6.6.3).",
+      "The executed readers, pdf.js 4.10.38 and poppler 24.02.0, are run on the unit's corpus and are not run on a measured file (ISO/IEC 27038:2014 clause 9, Test 3): on a measured file the count stands in for them.",
+      "A show operator after ET, in a text object that held a q and a Q before its ET (BT ... Td q ... Td Q ET, then Tj): pdf.js 4.10.38 shows the string with the text matrix the text object left, poppler 24.02.0 places it elsewhere, and the count reads the operator as poppler does, since a_text_object ends at ET.",
+      "A Form XObject painted inside a text object, with no text object of its own in the form: pdf.js 4.10.38 carries the page's text matrix into the form and shows the form's string where the page's text stands, while poppler 24.02.0 and the count start it at the origin; no clause says which text matrix a form starts with."
+    ],
+    "standards": "Against ISO/IEC 27038:2014 clause 9, stated limits align with the five-row test scope table in SPECIFICATION-v0.md. This definition claims no conformity with ISO/IEC 27038:2014.",
+    "reference_arithmetic": "With font size Tfs, horizontal scaling Th, text rise Trise, glyph width w0 (in thousandths), a = max(Ascent, 500) / 1000, and d = |Descent| / 1000 (a = d = 2 for the tall rectangle), the text-space glyph box has corners (0, -d * Tfs + Trise) and (w0 / 1000 * Tfs * Th, a * Tfs + Trise), transformed by text matrix and CTM to its axis-aligned user-space bounding box. Mid-point is (w0 / 1000 * Tfs * Th / 2, 0.25 * Tfs + Trise) transformed identically. Advance moves text matrix by (w0 / 1000 * Tfs + Tc + Tw for single-byte code 32) * Th; TJ adjustment n moves by -n / 1000 * Tfs * Th. Classification order per glyph and box: non-intersecting -> none; tall rectangle -> unresolved; blank -> blank byte; otherwise counted (and centred if mid-point lies in the box)."
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/hidden-text-under-rect.pdf",
+      "box": [
+        90,
+        690,
+        310,
+        715
+      ],
+      "expected_hidden_bytes": 14,
+      "by_clause": {
+        "a_content": 14,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "v1_expected_hidden_bytes": 15
+    },
+    {
+      "file": "fixtures/rect-only.pdf",
+      "box": [
+        90,
+        690,
+        310,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "v1_expected_hidden_bytes": 0
+    },
+    {
+      "file": "fixtures/text-outside-box.pdf",
+      "box": [
+        90,
+        690,
+        310,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "v1_expected_hidden_bytes": 0
+    },
+    {
+      "file": "fixtures/annotation-in-box.pdf",
+      "box": [
+        90,
+        690,
+        310,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 15,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "v1_expected_hidden_bytes": 15
+    },
+    {
+      "file": "fixtures/incremental-update-hidden.pdf",
+      "box": [
+        90,
+        690,
+        310,
+        715
+      ],
+      "expected_hidden_bytes": 28,
+      "by_clause": {
+        "a_content": 28,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 2,
+      "expected_centred_bytes": 28,
+      "expected_unresolved_bytes": 0,
+      "v1_expected_hidden_bytes": 30
+    },
+    {
+      "file": "fixtures/v2-01-own-operator.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 2,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 17
+    },
+    {
+      "file": "fixtures/v2-02-ordinary-line.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 2,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 17
+    },
+    {
+      "file": "fixtures/v2-03-kerned-array.pdf",
+      "box": [
+        186.04,
+        690,
+        290.08,
+        715
+      ],
+      "expected_hidden_bytes": 14,
+      "by_clause": {
+        "a_content": 14,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 15
+    },
+    {
+      "file": "fixtures/v2-04-baseline-below.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 14,
+      "by_clause": {
+        "a_content": 14,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 15
+    },
+    {
+      "file": "fixtures/v2-05-baseline-above.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 14,
+      "by_clause": {
+        "a_content": 14,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 15
+    },
+    {
+      "file": "fixtures/v2-06-baseline-far-below.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 14,
+      "by_clause": {
+        "a_content": 14,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 15
+    },
+    {
+      "file": "fixtures/v2-07-text-rise.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 14,
+      "by_clause": {
+        "a_content": 14,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 15
+    },
+    {
+      "file": "fixtures/v2-08-extgstate-font.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 2,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 17
+    },
+    {
+      "file": "fixtures/v2-09-excision-array.pdf",
+      "box": [
+        77.34,
+        690,
+        87.74,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 0
+    },
+    {
+      "file": "fixtures/v2-10-excision-second-operator.pdf",
+      "box": [
+        77.34,
+        690,
+        87.74,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 0
+    },
+    {
+      "file": "fixtures/v2-11-line-below-tight-box.pdf",
+      "box": [
+        77.34,
+        697,
+        181.38,
+        710
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 0
+    },
+    {
+      "file": "fixtures/v2-12-hair-descriptor-standard-name.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 14,
+      "by_clause": {
+        "a_content": 14,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 15
+    },
+    {
+      "file": "fixtures/v2-13-hair-descriptor-unknown-name.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 15,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 15
+    },
+    {
+      "file": "fixtures/v2-14-word-spacing.pdf",
+      "box": [
+        77.34,
+        690,
+        87.74,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 0
+    },
+    {
+      "file": "fixtures/v2-15-char-spacing.pdf",
+      "box": [
+        71.74,
+        690,
+        82.14,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 0
+    },
+    {
+      "file": "fixtures/v2-16-quarter-turn.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 5,
+      "by_clause": {
+        "a_content": 5,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 4,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 5
+    },
+    {
+      "file": "fixtures/v2-17-edge-touch.pdf",
+      "box": [
+        106,
+        690,
+        130,
+        715
+      ],
+      "expected_hidden_bytes": 1,
+      "by_clause": {
+        "a_content": 1,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 1
+    },
+    {
+      "file": "fixtures/v2-18-edge-apart.pdf",
+      "box": [
+        106.01,
+        690,
+        130.01,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 0
+    },
+    {
+      "file": "fixtures/v2-19-no-metrics-font.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 15,
+      "set_value_before_blanks": 0
+    },
+    {
+      "file": "fixtures/v2-19-no-metrics-font.pdf",
+      "box": [
+        126.04,
+        754,
+        230.08,
+        779
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 0
+    },
+    {
+      "file": "fixtures/v2-20-xmp-own-operator.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 30,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 15
+      },
+      "expected_blank_bytes": 2,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 17
+    },
+    {
+      "file": "fixtures/v2-21-xmp-ordinary-line.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 2,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 17
+    },
+    {
+      "file": "fixtures/v2-22-replacement-inline.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 15
+    },
+    {
+      "file": "fixtures/v2-22-replacement-inline.pdf",
+      "box": [
+        400,
+        100,
+        500,
+        125
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 15
+    },
+    {
+      "file": "fixtures/v2-23-replacement-beside-box.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 15
+    },
+    {
+      "file": "fixtures/v2-24-replacement-named.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 15
+    },
+    {
+      "file": "fixtures/v2-25-replacement-in-form.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 15
+    },
+    {
+      "file": "fixtures/v2-26-replacement-in-appearance.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 15
+    },
+    {
+      "file": "fixtures/v2-27-replacement-in-soft-mask.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 15
+    },
+    {
+      "file": "fixtures/v2-28-replacement-utf16.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 32,
+      "by_clause": {
+        "a_content": 32,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 32
+    },
+    {
+      "file": "fixtures/v2-29-replacement-empty.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-30-tounicode-clean.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 14,
+      "by_clause": {
+        "a_content": 14,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-31-tounicode-cidchar.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 15,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-32-tounicode-after-endcmap.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 15,
+      "by_clause": {
+        "a_content": 15,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 15,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-33-differences-space.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 3,
+      "by_clause": {
+        "a_content": 3,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 3,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-34-q-in-text-object.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 15,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-34-q-in-text-object.pdf",
+      "box": [
+        400,
+        100,
+        500,
+        125
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 15,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-35-q-in-text-object-tm.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 15,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-36-q-after-text.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 14,
+      "by_clause": {
+        "a_content": 14,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-37-widths-missing-code.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 15,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-38-missing-width-declared.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 6,
+      "by_clause": {
+        "a_content": 6,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 6,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-39-soft-mask-text.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 12,
+      "by_clause": {
+        "a_content": 12,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 12,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-40-soft-mask-under-cm.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 14,
+      "by_clause": {
+        "a_content": 14,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 14,
+      "expected_unresolved_bytes": 0,
+      "replacement_text_bytes": 0
+    },
+    {
+      "file": "fixtures/v2-41-baseline-below-envelope.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 0,
+      "by_clause": {
+        "a_content": 0,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 0,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 0
+    },
+    {
+      "file": "fixtures/v2-42-baseline-at-envelope.pdf",
+      "box": [
+        126.04,
+        690,
+        230.08,
+        715
+      ],
+      "expected_hidden_bytes": 14,
+      "by_clause": {
+        "a_content": 14,
+        "b_annotations": 0,
+        "c_form_fields": 0,
+        "e_xmp": 0
+      },
+      "expected_blank_bytes": 1,
+      "expected_centred_bytes": 0,
+      "expected_unresolved_bytes": 0,
+      "set_value_before_blanks": 15
+    }
+  ]
+}

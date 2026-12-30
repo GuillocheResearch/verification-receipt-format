@@ -1,0 +1,100 @@
+{
+  "metric": "k_anonymity_and_composition",
+  "version": "v1",
+  "definition": {
+    "k_anonymity": "minimum equivalence-class size over the quasi-identifier tuple",
+    "uniqueness": "fraction of records whose quasi-identifier tuple is unique",
+    "composition": "Join two releases on the shared token column(s) and recompute k and uniqueness on the union of quasi-identifiers; composition passes when post-join k >= the declared threshold (k >= 5).",
+    "study_salt_rotation": "releases issued under different study salts cannot be joined on tokens; the registry records the salt id per release, never the salt"
+  },
+  "vectors": [
+    {
+      "release": "rel1",
+      "rows": [
+        [
+          "t1",
+          "a"
+        ],
+        [
+          "t2",
+          "a"
+        ],
+        [
+          "t3",
+          "b"
+        ],
+        [
+          "t4",
+          "b"
+        ],
+        [
+          "t5",
+          "b"
+        ]
+      ],
+      "quasi_columns": [
+        1
+      ],
+      "k": 2,
+      "uniqueness": 0.0
+    },
+    {
+      "release": "rel2",
+      "rows": [
+        [
+          "t1",
+          "x"
+        ],
+        [
+          "t2",
+          "y"
+        ],
+        [
+          "t3",
+          "x"
+        ],
+        [
+          "t4",
+          "x"
+        ],
+        [
+          "t5",
+          "x"
+        ]
+      ],
+      "quasi_columns": [
+        1
+      ],
+      "k": 1,
+      "uniqueness": 0.2
+    },
+    {
+      "release": "rel1 join rel2 on token",
+      "rows": [
+        [
+          "a",
+          "x"
+        ],
+        [
+          "a",
+          "y"
+        ],
+        [
+          "b",
+          "x"
+        ],
+        [
+          "b",
+          "x"
+        ],
+        [
+          "b",
+          "x"
+        ]
+      ],
+      "k": 1,
+      "uniqueness": 0.4,
+      "note": "composition reduces k from 2 to 1 and raises uniqueness from 0.0 to 0.4"
+    }
+  ]
+}

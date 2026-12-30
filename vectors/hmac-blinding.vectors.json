@@ -1,0 +1,49 @@
+{
+  "metric": "hmac_sha256_blinding",
+  "version": "v1",
+  "definition": {
+    "standard": "HMAC per RFC 2104 with SHA-256; interoperability vectors from RFC 4231 section 4",
+    "use": "blinded_match = HMAC-SHA256(K_release, drop_hash_32_bytes). K_release is a 32-byte key generated per release in RAM, never persisted; the receipt carries K_commit = SHA-256(K_release) and the blinded matches, never the drop hashes or any cleartext.",
+    "rule": "Cleartext retention after execution is zero bytes."
+  },
+  "rfc4231_vectors": [
+    {
+      "case": 1,
+      "key_hex": "0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b0b",
+      "data_hex": "4869205468657265",
+      "expected": "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"
+    },
+    {
+      "case": 2,
+      "key_hex": "4a656665",
+      "data_hex": "7768617420646f2079612077616e7420666f72206e6f7468696e673f",
+      "expected": "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+    },
+    {
+      "case": 3,
+      "key_hex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "data_hex": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "expected": "773ea91e36800e46854db8ebd09181a72959098b3ef8c122d9635514ced565fe"
+    }
+  ],
+  "reference_vectors": [
+    {
+      "k_release_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "k_commit": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+      "drop_hash": "3763356391ac01a3f1b1a9d7ce0123ac5be93f62c728724f35e9128e5367baf8",
+      "blinded": "a16e90ee5adcf69bd9862ed034972e538b28eecc81220f8d16cd5415bb87d325"
+    },
+    {
+      "k_release_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "k_commit": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+      "drop_hash": "9982397cbac9e635676b714b32b05c0cc57cba2474bcaaaa08c1bedc97aa1ace",
+      "blinded": "81b1b2faa7490325f2ce309dae7d749b84ee0e781ffa66a1e8491d84b9375e5b"
+    },
+    {
+      "k_release_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "k_commit": "630dcd2966c4336691125448bbb25b4ff412a49c732db2c8abc1b8581bd710dd",
+      "drop_hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "blinded": "d43ab268ace84897c7c38db898ceba8460c30c061f52a2ea4c514367ed85f6fa"
+    }
+  ]
+}

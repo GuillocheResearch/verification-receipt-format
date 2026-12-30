@@ -1,0 +1,812 @@
+{
+  "metric": "document_carriers",
+  "version": "v1",
+  "definition": {
+    "document_carriers(document)": "for one PDF, per class of carrier, a number of entries and a number of bytes, summed over every revision that clause (d) of hidden_bytes reads, with the number of revisions; and the number of pages with a thumbnail and the number with a page-piece dictionary. A count says that a carrier is there and how large it is; what the carrier holds stays unread",
+    "revisions": "Each cross-reference section reachable from the final startxref through /Prev whose trailer names /Root, plus linearized entry chains. A linearized file main section without /Root merges into the first-page revision.",
+    "stored_object": "an object as stored in the file: at one offset, or at one index of one object stream. An entry counts once for each stored object that holds its value, however many revisions reach it: a value held by reference and replaced by an update counts in both forms (fixture dc-20)",
+    "classes": {
+      "information_dictionary": "Each non-empty string entry of a revision /Info dictionary (direct or indirect), decoded bytes reported in two parts: software_entries (/Creator, /Producer, /CreationDate, /ModDate) and other_entries (all remaining keys).",
+      "xmp": "Each stored /Type /Metadata stream listed in a cross-reference section: packet count, extracted XML text/attribute/CDATA strings (excluding comments, processing instructions, empty strings, and whitespace-only non-CDATA text), and UTF-8 byte totals.",
+      "bookmarks": "each outline item that a revision's catalog reaches through /Outlines, /First and /Next, the items under an item included, and that has a /Title of non-zero length; the title's bytes, decoded as above",
+      "embedded_files": "each stream named by the /EF entry of a dictionary that a revision reaches, from its trailer or from a page; its bytes as stored, with no decoding",
+      "objects_no_page_reaches": "each stored object a cross-reference section lists that no page of any revision's page tree reaches. A page reaches an object when it is arrived at from the page object by following references through dictionaries, arrays and stream dictionaries, that revision's own table deciding which stored object a reference names; a revision's pages are the /Type /Page leaves of the tree its catalog's /Pages names. Reported in two parts. leftovers: objects that no revision's trailer reaches either. document_level: objects a trailer reaches by a road other than a page, such as the catalog, the information dictionary, the bookmarks, or a removed page that a bookmark still names. For each part: the objects, how many of them are streams, and those streams' stored bytes; a stream counted under xmp or embedded_files is counted as an object and left out of the two stream figures of either part",
+      "page_counts": "pages_with_thumbnail: the pages, over every revision, whose dictionary has /Thumb; pages_with_page_piece_dictionary: those whose dictionary has /PieceInfo. A page is counted once per stored object. No pixel and no private data is read"
+    },
+    "plumbing": "Cross-reference streams, object streams, the linearization dictionary (first object when /Linearized carries integer /L equal to file length), and the primary/overflow hint streams named by /H are file plumbing and are excluded from objects_no_page_reaches. A /Linearized entry in any other object does not mark plumbing.",
+    "limits": [
+      "Bytes of the file that no cross-reference section lists are not counted; the count of objects works from the sections.",
+      "JavaScript, XFA forms and the contents of signatures are counted only as objects of the document-level part.",
+      "Whether a carrier holds the removed text is not read: the count says what is present and how large."
+    ],
+    "refusal": "Counts are emitted whole or not at all: a looping /Prev chain, a looping bookmark chain, or a stream whose /Length does not align with endstream refuses the entire file with zero partial counts.",
+    "judges_nothing": "the count enters no score and no pass condition. It says what is present and how large; it finds no disclosure. Lines 8, 9 and 11 of hidden_bytes v2 out_of_sight name it",
+    "outputs": "No carrier value, title, or file name is written to any output file, diagnostic views included, and a refusal emits only a fixed refusal token."
+  },
+  "fixtures": [
+    {
+      "file": "fixtures/carriers/dc-01-info-title-author.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 2,
+            "bytes": 25
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 2,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-02-xmp-description.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 1,
+          "strings": 4,
+          "bytes": 104
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 2,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-03-bookmark-title.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 1,
+          "bytes": 15
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 3,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-04-embedded-file.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 1,
+          "bytes": 16
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 3,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-05-info-replaced-by-update.pdf",
+      "expected": {
+        "revisions": 2,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 3,
+            "bytes": 31
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 3,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-06-update-same-info.pdf",
+      "expected": {
+        "revisions": 2,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 2,
+            "bytes": 25
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 2,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-07-unused-stream.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 1,
+            "streams": 1,
+            "stream_bytes": 47
+          },
+          "document_level": {
+            "objects": 1,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-08-removed-page-kept-by-bookmark.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 1,
+          "bytes": 6
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 5,
+            "streams": 1,
+            "stream_bytes": 47
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-09-none.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 1,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-10-object-stream-and-xref-stream.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 1,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-11-linearized.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 1,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-12-information-entries.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 4,
+            "bytes": 24
+          },
+          "other_entries": {
+            "entries": 3,
+            "bytes": 15
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 3,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-13-bookmark-loop.pdf",
+      "expected": "refused",
+      "refusal": "a bookmark chain loops"
+    },
+    {
+      "file": "fixtures/carriers/dc-14-xmp-without-type.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 2,
+            "streams": 1,
+            "stream_bytes": 319
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-15-xmp-unreached.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 1,
+          "strings": 4,
+          "bytes": 104
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 1,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 1,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-16-wrong-length.pdf",
+      "expected": "refused",
+      "refusal": "a stream /Length does not end at endstream"
+    },
+    {
+      "file": "fixtures/carriers/dc-17-thumbnail.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 1,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 1,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-18-page-piece-dictionary.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 1,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 1
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-19-linearized-key-in-a-leftover.pdf",
+      "expected": {
+        "revisions": 1,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 0,
+            "bytes": 0
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 1,
+            "streams": 1,
+            "stream_bytes": 47
+          },
+          "document_level": {
+            "objects": 1,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    },
+    {
+      "file": "fixtures/carriers/dc-20-referenced-value-replaced.pdf",
+      "expected": {
+        "revisions": 2,
+        "information_dictionary": {
+          "software_entries": {
+            "entries": 0,
+            "bytes": 0
+          },
+          "other_entries": {
+            "entries": 2,
+            "bytes": 25
+          }
+        },
+        "xmp": {
+          "packets": 0,
+          "strings": 0,
+          "bytes": 0
+        },
+        "bookmarks": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "embedded_files": {
+          "entries": 0,
+          "bytes": 0
+        },
+        "objects_no_page_reaches": {
+          "leftovers": {
+            "objects": 0,
+            "streams": 0,
+            "stream_bytes": 0
+          },
+          "document_level": {
+            "objects": 4,
+            "streams": 0,
+            "stream_bytes": 0
+          }
+        },
+        "pages_with_thumbnail": 0,
+        "pages_with_page_piece_dictionary": 0
+      }
+    }
+  ]
+}

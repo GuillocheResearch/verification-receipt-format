@@ -1,0 +1,85 @@
+{
+  "metric": "box_width_bucketing",
+  "version": "v1",
+  "definition": {
+    "input": "redaction box width w in integer PDF points; quantum q in points (default 36 = half an inch); page_seed = HMAC-SHA256(document_seed, page_index as u64 BE) where document_seed is the post-commit seed of the run; box_index = 0-based index of the box in reading order",
+    "bucket": "ceil(w / q) * q",
+    "pad": "first 8 bytes of HMAC-SHA256(page_seed, 'pad' || box_index as u64 BE) as u64 BE, mod q",
+    "final_width": "bucket + pad (the box is extended to the right; it never shrinks)",
+    "rationale": "the final width no longer reveals the character count of the redacted run; the pad is reproducible from the seed for audit"
+  },
+  "vectors": [
+    {
+      "w": 1,
+      "q": 36,
+      "page_seed_hex": "dafc732de36be19ca2c70bc5103d65a1f0f7beb2d2d384d1258e6f6e3b5639e4",
+      "box_index": 0,
+      "bucket": 36,
+      "pad": 16,
+      "final_width": 52
+    },
+    {
+      "w": 35,
+      "q": 36,
+      "page_seed_hex": "dafc732de36be19ca2c70bc5103d65a1f0f7beb2d2d384d1258e6f6e3b5639e4",
+      "box_index": 1,
+      "bucket": 36,
+      "pad": 1,
+      "final_width": 37
+    },
+    {
+      "w": 36,
+      "q": 36,
+      "page_seed_hex": "dafc732de36be19ca2c70bc5103d65a1f0f7beb2d2d384d1258e6f6e3b5639e4",
+      "box_index": 2,
+      "bucket": 36,
+      "pad": 33,
+      "final_width": 69
+    },
+    {
+      "w": 37,
+      "q": 36,
+      "page_seed_hex": "dafc732de36be19ca2c70bc5103d65a1f0f7beb2d2d384d1258e6f6e3b5639e4",
+      "box_index": 3,
+      "bucket": 72,
+      "pad": 34,
+      "final_width": 106
+    },
+    {
+      "w": 100,
+      "q": 36,
+      "page_seed_hex": "dafc732de36be19ca2c70bc5103d65a1f0f7beb2d2d384d1258e6f6e3b5639e4",
+      "box_index": 4,
+      "bucket": 108,
+      "pad": 7,
+      "final_width": 115
+    },
+    {
+      "w": 101,
+      "q": 36,
+      "page_seed_hex": "dafc732de36be19ca2c70bc5103d65a1f0f7beb2d2d384d1258e6f6e3b5639e4",
+      "box_index": 5,
+      "bucket": 108,
+      "pad": 14,
+      "final_width": 122
+    },
+    {
+      "w": 250,
+      "q": 36,
+      "page_seed_hex": "dafc732de36be19ca2c70bc5103d65a1f0f7beb2d2d384d1258e6f6e3b5639e4",
+      "box_index": 6,
+      "bucket": 252,
+      "pad": 25,
+      "final_width": 277
+    },
+    {
+      "w": 711,
+      "q": 36,
+      "page_seed_hex": "dafc732de36be19ca2c70bc5103d65a1f0f7beb2d2d384d1258e6f6e3b5639e4",
+      "box_index": 7,
+      "bucket": 720,
+      "pad": 30,
+      "final_width": 750
+    }
+  ]
+}

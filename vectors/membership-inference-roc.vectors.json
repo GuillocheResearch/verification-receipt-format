@@ -1,0 +1,79 @@
+{
+  "metric": "membership_inference_roc",
+  "version": "v1",
+  "definition": {
+    "auc": "Mann-Whitney U / (|M| * |N|): fraction of (member, nonmember) pairs where score_member > score_nonmember, ties counted 0.5",
+    "tpr_at_fpr": "max over thresholds t (scores >= t predicted member) of TPR such that FPR <= fpr_max; no interpolation; thresholds are the distinct observed scores",
+    "reporting": "the annex reports auc, tpr_at_fpr for fpr_max in {0.01, 0.001} when |N| >= 1/fpr_max, and the attacker tier that produced the scores; it never reports per-record scores (DP-clipped reporting applies to any released statistic)"
+  },
+  "vectors": [
+    {
+      "members": [
+        0.9,
+        0.8,
+        0.7,
+        0.6
+      ],
+      "nonmembers": [
+        0.5,
+        0.4,
+        0.3,
+        0.2
+      ],
+      "auc": 1.0,
+      "tpr_at_fpr_0_25": 1.0,
+      "tpr_at_fpr_0_0": 1.0
+    },
+    {
+      "members": [
+        0.9,
+        0.2,
+        0.7,
+        0.4
+      ],
+      "nonmembers": [
+        0.8,
+        0.3,
+        0.6,
+        0.1
+      ],
+      "auc": 0.625,
+      "tpr_at_fpr_0_25": 0.5,
+      "tpr_at_fpr_0_0": 0.25
+    },
+    {
+      "members": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "nonmembers": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "auc": 0.5,
+      "tpr_at_fpr_0_25": 0.0,
+      "tpr_at_fpr_0_0": 0.0
+    },
+    {
+      "members": [
+        0.95,
+        0.91,
+        0.5,
+        0.3,
+        0.2
+      ],
+      "nonmembers": [
+        0.9,
+        0.6,
+        0.4,
+        0.35,
+        0.1
+      ],
+      "auc": 0.6,
+      "tpr_at_fpr_0_25": 0.4,
+      "tpr_at_fpr_0_0": 0.4
+    }
+  ]
+}
